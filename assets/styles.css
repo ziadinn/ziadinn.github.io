@@ -241,12 +241,6 @@ h2 {
     Arial;
   color: #124abe;
   margin: 0 0 15px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-h2 img {
-  width: 38px;
 }
 .bio {
   display: grid;
@@ -1285,13 +1279,4 @@ nav {
   margin: 12px 0 0;
   color: #465678;
   font: italic 11px Verdana, sans-serif;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .homepage-note img {
-    animation: thumbs-up 2.4s steps(3) infinite;
-  }
-  @keyframes thumbs-up {
-    0%, 16%, 32%, 100% { transform: translateY(0); }
-    8%, 24% { transform: translateY(-3px) rotate(-6deg); }
-  }
 }
