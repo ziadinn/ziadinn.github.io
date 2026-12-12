@@ -15,8 +15,8 @@ duplicate.setAttribute("aria-hidden", "true");
 marquee.append(duplicate);
 const ads = all("#campaigns > *").map((panel, index) => {
   const win = document.createElement("section");
-  win.id = "ad-" + index;
-  win.className = "ad-window";
+  win.id = "game-offer-" + index;
+  win.className = "game-offer";
   win.hidden = true;
   win.dataset.name = panel.dataset.label || "Free Frog";
   const title = document.createElement("div");
@@ -45,12 +45,12 @@ function focusWindow(win) {
 const taskbar = $("#bar");
 const shortcuts = $("nav");
 function fitPanel(panel) {
-  if (panel.hidden) return;
+  if (panel.hidden || panel.classList.contains("maximized")) return;
   const width = document.documentElement.clientWidth;
   const bottom = taskbar.getBoundingClientRect().top;
   const isNav = panel === shortcuts;
   const availableWidth = width - (isNav ? shortcuts.offsetLeft : 0) - 6;
-  const reserved = panel.classList.contains("ad-window")
+  const reserved = panel.classList.contains("game-offer")
     ? Math.min(68, bottom / 3)
     : 0;
   const availableHeight = bottom - (isNav ? shortcuts.offsetTop : reserved) - 6;
@@ -151,7 +151,7 @@ windows.forEach((win) => {
   const isAd = ads.includes(win);
   const app = isAd ? "star" : win.id;
   const icon = new Image();
-  icon.src = "assets/icons/" + app + ".png";
+  icon.src = "assets/icons/" + app + (app === "media" ? ".svg" : ".png");
   icon.alt = "";
   win.task = button($("#tasks"), label, () => {
     if (win.hidden || !win.task.classList.contains("active")) show(win.id);
@@ -565,7 +565,23 @@ let audio,
   song = 0,
   beat = 0,
   muted = false;
-const volume = $("input[type=range]");
+const volume = $("#music input[type=range]");
+const playlist = $("#playlist");
+const listButton = $("#list");
+const tracks = songs.map(([name], i) =>
+  button(playlist, "0" + (i + 1) + ". " + name, () => select(i)),
+);
+function highlightTrack() {
+  tracks.forEach((track, i) =>
+    track.setAttribute("aria-current", String(i === song)),
+  );
+}
+highlightTrack();
+listButton.onclick = () => {
+  playlist.hidden = !playlist.hidden;
+  listButton.setAttribute("aria-expanded", String(!playlist.hidden));
+  listButton.title = playlist.hidden ? "Show playlist" : "Hide playlist";
+};
 const bars = Array.from({ length: 24 }, () =>
   $("#meter").appendChild(document.createElement("span")),
 );
@@ -583,6 +599,7 @@ function adjust() {
 volume.oninput = adjust;
 $("#sound").onclick = () => {
   muted = !muted;
+  if (localPlayer) localPlayer.muted = muted;
   $("#sound").classList.toggle("muted", muted);
   $("#sound").ariaLabel = muted ? "Unmute" : "Mute";
   adjust();
@@ -599,6 +616,8 @@ function startAudio() {
 function play() {
   startAudio();
   if (timer) return;
+  localPlayer?.pause();
+  setPlayback(true);
   timer = setInterval(() => {
     const notes = songs[song][1];
     const now = audio.currentTime;
@@ -617,7 +636,13 @@ function play() {
     draw();
   }, 200);
 }
+function setPlayback(playing) {
+  const control = $("#play");
+  control.classList.toggle("playing", playing);
+  control.ariaLabel = control.title = playing ? "Pause" : "Play";
+}
 function pause() {
+  setPlayback(false);
   clearInterval(timer);
   timer = null;
 }
@@ -628,16 +653,13 @@ function stop() {
 }
 function select(index) {
   song = (index + songs.length) % songs.length;
+  highlightTrack();
   stop();
   play();
 }
-$("#play").onclick = play;
-$("#pause").onclick = pause;
-$("#stop").onclick = stop;
+$("#play").onclick = () => (timer ? pause() : play());
 $("#prev").onclick = () => select(song - 1);
 $("#next").onclick = () => select(song + 1);
-$("#list").onclick = () => ($("#playlist").hidden = !$("#playlist").hidden);
-songs.forEach(([name], i) => button($("#playlist"), name, () => select(i)));
 $("#music .close").addEventListener("click", stop);
 draw();
 
@@ -727,3 +749,227 @@ function drawSegment(e) {
   brush.stroke();
 }
 sheet.onpointermove = drawSegment;
+
+// Media Player uses browser-local object URLs. Release the file on close or replacement.
+const mediaWindow = $("#media");
+const picker = $("#media-file");
+const promptTitle = $(".media-prompt strong");
+const promptNote = $(".media-prompt small");
+const mediaStatus = $("#media-status");
+let localPlayer = null;
+let localURL = null;
+
+const transport = $("#transport");
+const mediaPlay = $("#media-play");
+const seek = $("#seek");
+const mediaVolume = $("#media-volume");
+const mediaMute = $("#media-mute");
+const expand = $("#expand");
+const playerBody = $(".player-body");
+const visuals = window.createVisualizer?.(
+  $("#media audio"),
+  $("#visualizer"),
+  $("#visual-mode"),
+  () => {
+    startAudio();
+    return audio;
+  },
+);
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  return minutes + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+}
+function paintRange(input) {
+  input.style.setProperty(
+    "--progress",
+    (input.valueAsNumber / Number(input.max)) * 100 + "%",
+  );
+}
+function updateTime() {
+  if (!localPlayer) return;
+  const duration = Number.isFinite(localPlayer.duration)
+    ? localPlayer.duration
+    : 0;
+  seek.disabled = !duration;
+  seek.max = duration || 1;
+  seek.value = localPlayer.currentTime;
+  paintRange(seek);
+  const current = formatTime(localPlayer.currentTime);
+  const total = formatTime(duration);
+  seek.setAttribute("aria-valuetext", current + " of " + total);
+  $("#timecode").textContent = current + " / " + total;
+}
+function updateTransport() {
+  if (!localPlayer) return;
+  const playing = !localPlayer.paused && !localPlayer.ended;
+  mediaPlay.classList.toggle("playing", playing);
+  mediaPlay.ariaLabel = mediaPlay.title = playing ? "Pause" : "Play";
+  const silent = localPlayer.muted || !localPlayer.volume;
+  mediaMute.classList.toggle("muted", silent);
+  mediaMute.ariaLabel = mediaMute.title = silent ? "Unmute" : "Mute";
+  paintRange(mediaVolume);
+}
+for (const player of all("#media video, #media audio")) {
+  for (const event of [
+    "timeupdate",
+    "durationchange",
+    "loadedmetadata",
+    "seeked",
+  ])
+    player.addEventListener(event, updateTime);
+  for (const event of ["play", "pause", "ended", "volumechange"])
+    player.addEventListener(event, updateTransport);
+}
+function playLocal() {
+  if (localPlayer.tagName === "AUDIO") visuals?.enable();
+  const url = localURL;
+  localPlayer.play().catch((error) => {
+    if (localURL !== url || error.name === "AbortError") return;
+    if (error.name === "NotAllowedError")
+      mediaStatus.textContent = "Press Play to start";
+    else resetMedia("Can't play this file. Try MP4 or MP3.");
+  });
+}
+mediaPlay.onclick = $("#media video").onclick = () => {
+  if (localPlayer.paused) playLocal();
+  else localPlayer.pause();
+};
+$("#media-stop").onclick = () => {
+  localPlayer.pause();
+  localPlayer.currentTime = 0;
+  updateTime();
+};
+seek.oninput = () => {
+  localPlayer.currentTime = seek.valueAsNumber;
+  updateTime();
+};
+mediaMute.onclick = () => {
+  if (!localPlayer.volume) {
+    mediaVolume.value = 100;
+    localPlayer.volume = 1;
+    localPlayer.muted = false;
+  } else localPlayer.muted = !localPlayer.muted;
+  updateTransport();
+};
+mediaVolume.oninput = () => {
+  localPlayer.volume = mediaVolume.valueAsNumber / 100;
+  localPlayer.muted = false;
+  updateTransport();
+};
+function syncFullscreen() {
+  const full =
+    document.fullscreenElement === playerBody ||
+    mediaWindow.classList.contains("maximized");
+  expand.classList.toggle("expanded", full);
+  expand.ariaLabel = expand.title = full ? "Exit full screen" : "Full screen";
+}
+function exitPlayerFullscreen() {
+  if (document.fullscreenElement === playerBody) document.exitFullscreen();
+  mediaWindow.classList.remove("maximized");
+  syncFullscreen();
+}
+expand.onclick = async () => {
+  if (expand.classList.contains("expanded")) return exitPlayerFullscreen();
+  if (document.fullscreenEnabled && playerBody.requestFullscreen) {
+    try {
+      await playerBody.requestFullscreen();
+      return;
+    } catch {
+      // A browser may allow native video fullscreen only. Keep our controls in the page.
+    }
+  }
+  mediaWindow.classList.add("maximized");
+  syncFullscreen();
+};
+document.addEventListener("fullscreenchange", syncFullscreen);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && mediaWindow.classList.contains("maximized"))
+    exitPlayerFullscreen();
+});
+
+function releaseMedia() {
+  if (!localPlayer) return;
+  localPlayer.onplay = localPlayer.onerror = null;
+  localPlayer.pause();
+  localPlayer.removeAttribute("src");
+  localPlayer.load();
+  localPlayer.hidden = true;
+  localPlayer = null;
+  URL.revokeObjectURL(localURL);
+  localURL = null;
+}
+function resetMedia(message = "Ready") {
+  exitPlayerFullscreen();
+  transport.hidden = true;
+  visuals?.disable();
+  releaseMedia();
+  $(".media-prompt").hidden = false;
+  promptTitle.textContent = "Drop a video or audio file here";
+  promptNote.textContent = "Plays on your device. Nothing is uploaded.";
+  mediaStatus.textContent = message;
+  mediaStatus.title = message;
+}
+function openMedia(file) {
+  if (!file) return;
+  show("media");
+  resetMedia();
+  const failure = "Can't play this file. Try MP4 or MP3.";
+  if (
+    !file.size ||
+    /mpegurl|scpls/i.test(file.type) ||
+    /\.(m3u8?|pls|mpd)$/i.test(file.name)
+  ) {
+    resetMedia(failure);
+    return;
+  }
+  const audioOnly =
+    file.type.startsWith("audio/") ||
+    /\.(mp3|m4a|ogg|oga|flac|wav|aac|opus)$/i.test(file.name);
+  const player = audioOnly ? $("#media audio") : $("#media video");
+  localPlayer = player;
+  localURL = URL.createObjectURL(file);
+  $(".media-prompt").hidden = !audioOnly;
+  promptTitle.textContent = file.name;
+  promptNote.textContent = "Local audio";
+  mediaStatus.textContent = mediaStatus.title = file.name;
+  player.hidden = false;
+  player.muted = muted;
+  player.onplay = pause;
+  player.onerror = () => {
+    if (player === localPlayer && player.error) resetMedia(failure);
+  };
+  player.src = localURL;
+  transport.hidden = false;
+  expand.hidden = false;
+  // Devices that enforce hardware volume still support the mute button.
+  player.volume = 0.5;
+  mediaVolume.hidden = player.volume !== 0.5;
+  if (!mediaVolume.hidden) player.volume = mediaVolume.valueAsNumber / 100;
+  updateTime();
+  updateTransport();
+  playLocal();
+}
+$("#open-file").onclick = () => picker.click();
+picker.onchange = () => {
+  const file = picker.files[0];
+  picker.value = "";
+  openMedia(file);
+};
+$("#media .close").addEventListener("click", () => resetMedia());
+$("#reset").addEventListener("click", () => resetMedia());
+document.addEventListener("dragover", (event) => {
+  if (!event.dataTransfer.types.includes("Files")) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "copy";
+  mediaWindow.classList.add("dragging");
+});
+document.addEventListener("dragleave", (event) => {
+  if (!event.relatedTarget) mediaWindow.classList.remove("dragging");
+});
+document.addEventListener("drop", (event) => {
+  mediaWindow.classList.remove("dragging");
+  if (!event.dataTransfer.files.length) return;
+  event.preventDefault();
+  openMedia(event.dataTransfer.files[0]);
+});

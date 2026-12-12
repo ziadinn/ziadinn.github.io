@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Site | ZN</title>
     <link rel="icon" href="assets/icons/home.png" />
-    <link rel="stylesheet" href="assets/styles.css" />
-    <script defer src="assets/desktop.js"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=20261212-4" />
+    <script defer src="assets/visualizer.js?v=20261212-6"></script>
+    <script defer src="assets/desktop.js?v=20261212-3"></script>
     <script defer src="assets/games.js"></script>
     <noscript>
       <style>
@@ -38,6 +39,9 @@
       </button>
       <button data-open="music">
         <img src="assets/icons/music.png" alt="" />Music
+      </button>
+      <button data-open="media">
+        <img src="assets/icons/media.svg" alt="" />Media Player
       </button>
       <button data-open="paint">
         <img src="assets/icons/paint.png" alt="" />Paint
@@ -138,14 +142,151 @@
             </div>
           </div>
           <div class="controls">
-            <button id="prev" aria-label="Previous song">❚◀</button
-            ><button id="play" aria-label="Play">▶</button
-            ><button id="pause" aria-label="Pause">Ⅱ</button
-            ><button id="stop" aria-label="Stop">■</button
-            ><button id="next" aria-label="Next song">▶❚</button
-            ><button id="list">PL</button><em>⚡</em>
+            <button id="prev" aria-label="Previous song" title="Previous">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h3v16H4zM20 4 8 12l12 8z" />
+              </svg>
+            </button>
+            <button id="play" aria-label="Play" title="Play">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="play-icon" d="M6 3v18l15-9z" />
+                <path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+              </svg>
+            </button>
+            <button id="next" aria-label="Next song" title="Next">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M17 4h3v16h-3zM4 4v16l12-8z" />
+              </svg>
+            </button>
+            <span class="divider" aria-hidden="true"></span>
+            <button
+              id="list"
+              aria-controls="playlist"
+              aria-expanded="false"
+              title="Show playlist"
+            >
+              <svg viewBox="0 0 20 16" aria-hidden="true">
+                <path
+                  d="M1 1h3v3H1zm5 0h13v3H6zM1 7h3v3H1zm5 0h13v3H6zM1 13h3v3H1zm5 0h13v3H6z"
+                />
+              </svg>
+              Playlist
+            </button>
           </div>
           <div id="playlist" hidden></div>
+        </section>
+        <section id="media" class="popup" data-name="Media Player" hidden>
+          <div class="title">
+            <img src="assets/icons/media.svg" alt="" />Media Player
+          </div>
+          <div class="player-body">
+            <div class="screen">
+              <div class="media-prompt">
+                <img src="assets/icons/media.svg" alt="" />
+                <strong>Drop a video or audio file here</strong>
+                <small>Plays on your device. Nothing is uploaded.</small>
+              </div>
+              <canvas id="visualizer" aria-hidden="true" hidden></canvas>
+              <div id="visual-mode" hidden>
+                <button
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="visual-options"
+                  title="Audio visualization"
+                ></button>
+                <div
+                  id="visual-options"
+                  role="menu"
+                  aria-label="Audio visualization"
+                  hidden
+                >
+                  <button role="menuitemradio" tabindex="-1" value="electric">
+                    Electricity
+                  </button>
+                  <button role="menuitemradio" tabindex="-1" value="bubbles">
+                    Bubble Swirl
+                  </button>
+                  <button role="menuitemradio" tabindex="-1" value="off">
+                    Off
+                  </button>
+                </div>
+              </div>
+              <video playsinline hidden></video>
+              <audio hidden></audio>
+            </div>
+            <div id="transport" hidden>
+              <input
+                id="seek"
+                type="range"
+                aria-label="Playback position"
+                min="0"
+                max="1"
+                step="0.1"
+                value="0"
+              />
+              <div class="deck">
+                <button id="media-play" aria-label="Play" title="Play">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="play-icon" d="M6 3v18l15-9z" />
+                    <path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z" />
+                  </svg>
+                </button>
+                <button id="media-stop" aria-label="Stop" title="Stop">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 5h14v14H5z" />
+                  </svg>
+                </button>
+                <span id="timecode"></span>
+                <button id="media-mute" aria-label="Mute" title="Mute">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M1 9h5l6-5v16l-6-5H1z" />
+                    <g fill="none" stroke="currentColor" stroke-width="2">
+                      <path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14" />
+                      <path class="cross" d="m15 8 8 8m0-8-8 8" />
+                    </g>
+                  </svg>
+                </button>
+                <input
+                  id="media-volume"
+                  type="range"
+                  aria-label="Media volume"
+                  value="100"
+                />
+                <button
+                  id="expand"
+                  aria-label="Full screen"
+                  title="Full screen"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <path
+                      class="enlarge"
+                      d="M3 10V4h6m6 0h6v6m0 4v6h-6m-6 0H3v-6"
+                    />
+                    <path
+                      class="shrink"
+                      d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="media-footer">
+              <button id="open-file">Open File…</button>
+              <input
+                id="media-file"
+                type="file"
+                accept="audio/*,video/*,.m4a,.mov,.mkv,.ogg,.flac,.wav"
+                hidden
+              />
+              <span role="status" id="media-status">Ready</span>
+            </div>
+          </div>
         </section>
         <section id="games" class="popup" data-name="Free Games" hidden>
           <div class="title">
@@ -324,6 +465,8 @@
           <img src="assets/icons/cat.png" alt="" />cat.gif</button
         ><button data-open="music">
           <img src="assets/icons/music.png" alt="" />Mixtape</button
+        ><button data-open="media">
+          <img src="assets/icons/media.svg" alt="" />Media Player</button
         ><button data-open="games">
           <img src="assets/icons/games.png" alt="" />Free Games
         </button>
