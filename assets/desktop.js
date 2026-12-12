@@ -13,6 +13,21 @@ const marquee = $(".marquee");
 const duplicate = marquee.firstElementChild.cloneNode(true);
 duplicate.setAttribute("aria-hidden", "true");
 marquee.append(duplicate);
+const ads = all("#campaigns > *").map((panel, index) => {
+  const win = document.createElement("section");
+  win.id = "ad-" + index;
+  win.className = "ad-window";
+  win.hidden = true;
+  win.dataset.name = panel.dataset.label || "Free Frog";
+  const title = document.createElement("div");
+  title.className = "title";
+  title.innerHTML = '<img src="assets/icons/star.png" alt="">';
+  title.append(panel.dataset.title || "Special Offer!");
+  panel.hidden = false;
+  win.append(title, panel);
+  document.body.insertBefore(win, $("#pets"));
+  return win;
+});
 const windows = all("section");
 const menu = $("#menu");
 const startButton = $("#start");
@@ -35,7 +50,10 @@ function fitPanel(panel) {
   const bottom = taskbar.getBoundingClientRect().top;
   const isNav = panel === shortcuts;
   const availableWidth = width - (isNav ? shortcuts.offsetLeft : 0) - 6;
-  const availableHeight = bottom - (isNav ? shortcuts.offsetTop : 0) - 6;
+  const reserved = panel.classList.contains("ad-window")
+    ? Math.min(68, bottom / 3)
+    : 0;
+  const availableHeight = bottom - (isNav ? shortcuts.offsetTop : reserved) - 6;
   const scale = Math.min(
     1,
     availableWidth / panel.offsetWidth,
@@ -57,7 +75,11 @@ const panelObserver = new ResizeObserver((entries) => {
 });
 panels.forEach((panel) => panelObserver.observe(panel));
 function show(id) {
-  if (id === "games") return launchGames();
+  if (id === "games" && !protectedMode && !adsRunning) {
+    adsRunning = true;
+    fillAds(1100);
+  }
+  if (id === "antivirus") hint.hidden = true;
   const win = document.getElementById(id);
   win.hidden = win.task.hidden = false;
   toggleMenu(false);
@@ -126,7 +148,8 @@ windows.forEach((win) => {
   win.setAttribute("aria-label", win.dataset.name);
   title.title = "Drag to move";
   const label = win.dataset.name;
-  const app = win.id === "ad" ? "games" : win.id;
+  const isAd = ads.includes(win);
+  const app = isAd ? "star" : win.id;
   const icon = new Image();
   icon.src = "assets/icons/" + app + ".png";
   icon.alt = "";
@@ -136,12 +159,15 @@ windows.forEach((win) => {
   });
   win.task.hidden = win.hidden;
   win.task.prepend(icon);
-  const entry = button(menu, label, () => show(app));
-  entry.prepend(icon.cloneNode());
-  menu.insertBefore(entry, $(".menu-footer"));
+  if (!isAd) {
+    const entry = button(menu, label, () => show(app));
+    entry.prepend(icon.cloneNode());
+    menu.insertBefore(entry, $(".menu-footer"));
+  }
   function minimize() {
     win.hidden = true;
     win.task.classList.remove("active");
+    if (win.id === "antivirus") fillAds(350);
   }
   button(title, "–", minimize).ariaLabel = "Minimize";
   const close = button(title, "×", () => {
@@ -173,7 +199,60 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("pointerdown", (e) => {
   if (!e.target.closest("#start,#menu")) toggleMenu(false);
 });
+// Selection is visual only. A click on the desktop clears it.
+const selection = $("#selection");
+const icons = all("nav button");
+function clearSelection() {
+  selection.hidden = true;
+  icons.forEach((icon) => icon.classList.remove("selected"));
+}
+document.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || !event.isPrimary) return;
+  if (!event.target.matches("body,html,main,aside,nav")) {
+    clearSelection();
+    return;
+  }
+  clearSelection();
+  const startX = event.clientX,
+    startY = event.clientY;
+  const surface = document.body;
+  surface.setPointerCapture(event.pointerId);
+  surface.onpointermove = (e) => {
+    if (e.pointerId !== event.pointerId) return;
+    const x = Math.max(0, Math.min(innerWidth, e.clientX));
+    const y = Math.max(
+      0,
+      Math.min(taskbar.getBoundingClientRect().top, e.clientY),
+    );
+    const left = Math.min(x, startX),
+      top = Math.min(y, startY);
+    const right = Math.max(x, startX),
+      bottom = Math.max(y, startY);
+    if (selection.hidden && right - left < 4 && bottom - top < 4) return;
+    selection.hidden = false;
+    Object.assign(selection.style, {
+      left: left + "px",
+      top: top + "px",
+      width: right - left + "px",
+      height: bottom - top + "px",
+    });
+    for (const icon of icons) {
+      const r = icon.getBoundingClientRect();
+      icon.classList.toggle(
+        "selected",
+        left < r.right && top < r.bottom && right > r.left && bottom > r.top,
+      );
+    }
+  };
+  surface.onlostpointercapture = (e) => {
+    if (e.pointerId !== event.pointerId) return;
+    selection.hidden = true;
+    surface.onpointermove = surface.onlostpointercapture = null;
+  };
+});
+
 function resetPositions() {
+  clearSelection();
   for (const el of all("section,nav button,.pet")) {
     el.style.translate = "";
     el.offsetX = el.offsetY = 0;
@@ -197,13 +276,13 @@ function resetPositions() {
       ) + "px";
   }
   panels.forEach(fitPanel);
+  layoutAds();
 }
 window.addEventListener("resize", resetPositions);
 $("#reset").onclick = () => {
   resetPositions();
   $("#pets").replaceChildren();
-  clearTimeout(adTimer);
-  setOffer(1);
+  stopAds();
   windows.forEach((w) => (w.hidden = w.task.hidden = true));
   toggleMenu(false);
   stop();
@@ -243,40 +322,89 @@ function spawnPet(kind) {
   draggable(pet, sprite);
 }
 
-// Only one in-page ad and one pending replacement at a time.
-const ad = $("#ad");
+// Each offer owns one window. Minimized ads still occupy one of the three slots.
 const offer = $("#offer");
 const antivirus = $("#antivirus");
-const campaigns = [offer, ...all("#ad .campaign")];
-let campaign = 1;
+const hint = $("#hint");
+const slots = Array(3).fill(null);
+let nextAd = 1;
 let adTimer;
+let adsRunning = false;
+let closedAds = 0;
 let protectedMode = false;
 try {
   protectedMode = localStorage.getItem("blockDesktopAds") === "on";
 } catch {}
-const launcher = $("#launcher");
-function launchGames() {
-  if (protectedMode) return show("antivirus");
-  clearTimeout(adTimer);
-  for (const panel of campaigns) panel.hidden = true;
-  launcher.hidden = false;
-  $("#ad .title span").textContent = "Free Games";
-  ad.task.lastChild.textContent = "Free Games";
-  ad.style.translate = "";
-  ad.offsetX = ad.offsetY = 0;
-  show("ad");
-  adTimer = setTimeout(() => {
-    setOffer(1);
-    scheduleAd(0);
-  }, 950);
+
+function layoutAds(newAd) {
+  const bottom = taskbar.getBoundingClientRect().top;
+  const visible = slots.filter((win) => win && !win.hidden);
+  const compact = bottom < 470 || (innerWidth < 730 && bottom < 700);
+  // Cascade in stacking order on small screens so later windows leave earlier title bars visible.
+  if (compact)
+    visible.sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
+  visible.forEach((win, i) => {
+    if (!compact && newAd && win !== newAd) return;
+    win.style.translate = "";
+    const box = win.getBoundingClientRect();
+    const right = Math.max(3, innerWidth - box.width - 6);
+    const low = Math.max(3, bottom - box.height - 6);
+    const left = Math.min(right, innerWidth > 480 ? 108 : 6);
+    const positions = compact
+      ? [
+          [left, 3],
+          [(left + right) / 2, low / 2],
+          [right, low],
+        ]
+      : [
+          [right, 6],
+          [left, low],
+          [right, right - left < box.width ? low / 2 : low],
+        ];
+    const [x, y] = positions[compact ? i : slots.indexOf(win)];
+    win.offsetX = x - box.left;
+    win.offsetY = y - box.top;
+    fitPanel(win);
+  });
 }
-function setOffer(index) {
-  launcher.hidden = true;
-  campaign = index % campaigns.length;
-  const current = campaigns[campaign];
-  for (const panel of campaigns) panel.hidden = panel !== current;
-  $("#ad .title span").textContent = current.dataset.title || "Special Offer!";
-  ad.task.lastChild.textContent = current.dataset.label || "Free Frog";
+function fillAds(delay) {
+  clearTimeout(adTimer);
+  if (!adsRunning || protectedMode || !slots.includes(null)) return;
+  adTimer = setTimeout(() => {
+    if (!antivirus.hidden) return;
+    const slot = slots.indexOf(null);
+    if (slot < 0 || !adsRunning || protectedMode) return;
+    while (slots.includes(ads[nextAd])) nextAd = (nextAd + 1) % ads.length;
+    const win = (slots[slot] = ads[nextAd]);
+    nextAd = (nextAd + 1) % ads.length;
+    resetOffer(win.lastElementChild);
+    win.hidden = win.task.hidden = false;
+    focusWindow(win);
+    layoutAds(win);
+    fillAds(850);
+  }, delay);
+}
+function stopAds() {
+  clearTimeout(adTimer);
+  adsRunning = false;
+  closedAds = 0;
+  nextAd = 1;
+  hint.hidden = true;
+  slots.fill(null);
+  for (const win of ads) win.hidden = win.task.hidden = true;
+}
+for (const win of ads) {
+  win.querySelector(".close").addEventListener("click", () => {
+    const slot = slots.indexOf(win);
+    if (slot < 0) return;
+    slots[slot] = null;
+    if (++closedAds === 3) hint.hidden = false;
+    fillAds(350);
+  });
+}
+$("#open-protection").onclick = () => show("antivirus");
+$("#dismiss-tip").onclick = () => (hint.hidden = true);
+function resetOffer(current) {
   if (current === offer) setPet("frog");
   if (current.matches(".survey")) {
     survey.reset();
@@ -303,7 +431,9 @@ function setPet(kind) {
   $("#offer img").src = frog ? "assets/frog.svg" : "assets/roll.gif";
   $("#offer b").textContent = frog ? "CLAIM NOW »" : "ADOPT NOW »";
   offer.style.filter = frog ? "" : "hue-rotate(115deg)";
-  ad.task.lastChild.textContent = frog ? "Free Frog" : "Free Dog";
+  offer.parentElement.task.lastChild.textContent = frog
+    ? "Free Frog"
+    : "Free Dog";
 }
 offer.onclick = () => {
   spawnPet(offer.dataset.pet);
@@ -374,43 +504,17 @@ $(".tones button").onclick = () => {
   });
   $(".tones button").textContent = muted ? "Muted in taskbar" : "▶ Play again";
 };
-function scheduleAd(delay) {
-  clearTimeout(adTimer);
-  if (protectedMode) return;
-  adTimer = setTimeout(() => {
-    if (!antivirus.hidden) {
-      scheduleAd(600);
-      return;
-    }
-    show("ad");
-    ad.style.translate = "";
-    const box = ad.getBoundingClientRect();
-    const left = innerWidth > 480 ? 130 : 3;
-    ad.offsetX =
-      left +
-      Math.random() * Math.max(0, innerWidth - left - box.width - 6) -
-      box.left;
-    ad.offsetY =
-      3 + Math.random() * Math.max(0, innerHeight - box.height - 44) - box.top;
-    ad.style.translate = ad.offsetX + "px " + ad.offsetY + "px";
-  }, delay);
-}
-$("#ad .close").addEventListener("click", () => {
-  setOffer(launcher.hidden ? campaign + 1 : 1);
-  scheduleAd(350);
-});
 function updateProtection() {
-  clearTimeout(adTimer);
-  ad.hidden = ad.task.hidden = true;
+  stopAds();
   $("#status").textContent = protectedMode
-    ? "Pop-ups blocked"
-    : "Pop-up protection is off";
+    ? "Protection is on"
+    : "Protection is off";
   $("#protection-info").textContent = protectedMode
-    ? "Free Games is blocked. All desktop pop-ups are disabled."
-    : "Free Games can open repeated pop-ups on this desktop. Turn on protection to block them.";
+    ? "Antivirus is blocking unwanted ads and pop-ups on this desktop."
+    : "Turn on protection to block unwanted ads and pop-ups on this desktop.";
   $("#protect").textContent = protectedMode
-    ? "Allow pop-ups"
-    : "Block all pop-ups";
+    ? "Turn off protection"
+    : "Turn on protection";
   antivirus.classList.toggle("protected", protectedMode);
 }
 $("#protect").onclick = () => {
@@ -428,8 +532,8 @@ window.addEventListener("storage", (event) => {
     updateProtection();
   }
 });
-setOffer(1);
 updateProtection();
+show("home");
 
 function tick() {
   $("time").textContent = new Date().toLocaleTimeString("en-US", {

@@ -7,6 +7,7 @@
     <link rel="icon" href="assets/icons/home.png" />
     <link rel="stylesheet" href="assets/styles.css" />
     <script defer src="assets/desktop.js"></script>
+    <script defer src="assets/games.js"></script>
     <noscript>
       <style>
         nav,
@@ -146,18 +147,48 @@
           </div>
           <div id="playlist" hidden></div>
         </section>
-        <section hidden id="ad" data-name="Free Games">
+        <section id="games" class="popup" data-name="Free Games" hidden>
           <div class="title">
-            <img src="assets/icons/star.png" alt="" /><span
-              >Special Offer!</span
-            >
+            <img src="assets/icons/games.png" alt="" />Free Games
           </div>
-          <div id="launcher" hidden>
-            <img src="assets/icons/games.png" width="64" alt="" />
-            <strong>FREE GAMES</strong>
-            <div>Loading game library…</div>
-            <div class="progress"></div>
+          <div id="library">
+            <div class="arcade-banner">
+              <img src="assets/icons/games.png" alt="" />FREE GAMES
+            </div>
+            <button data-game="noughts">
+              <span class="tile-art">X O</span
+              ><span
+                >Tic-Tac-Toe<small
+                  >Beat the computer at three in a row.</small
+                ></span
+              >
+            </button>
+            <button data-game="pairs">
+              <span class="tile-art"
+                ><img src="assets/icons/star.png" alt="" /></span
+              ><span
+                >Memory Match<small>Find all eight matching pairs.</small></span
+              >
+            </button>
+            <button data-game="lights">
+              <span class="tile-art"></span
+              ><span
+                >Lights Out<small
+                  >Switch off every light on the board.</small
+                ></span
+              >
+            </button>
           </div>
+          <div id="game" hidden>
+            <div class="game-controls">
+              <button id="library-back">‹ Games</button><strong></strong
+              ><button id="restart">Restart</button>
+            </div>
+            <div id="board"></div>
+            <div id="game-status" role="status"></div>
+          </div>
+        </section>
+        <div id="campaigns" hidden>
           <button id="offer">
             <span>FREE<br />FROG!</span><img src="assets/frog.svg" alt="" /><b
               >CLAIM NOW »</b
@@ -279,7 +310,7 @@
             <small>Make your buddies jealous!!!</small>
             <button>GET THE PACK »</button>
           </div>
-        </section>
+        </div>
       </aside>
     </main>
     <section hidden class="popup" id="files" data-name="My Stuff">
@@ -357,9 +388,19 @@
         <button id="protect"></button>
       </div>
     </section>
+    <div id="selection" hidden></div>
+    <div id="hint" hidden>
+      <img src="assets/helper.svg" alt="" />
+      <div>
+        <button aria-label="Dismiss tip" id="dismiss-tip">×</button>
+        <strong>Too many pop-ups?</strong>
+        <p>Turn on Antivirus to block unwanted ads and pop-ups.</p>
+        <button id="open-protection">Open Antivirus</button>
+      </div>
+    </div>
     <div id="pets"></div>
     <div id="menu" hidden>
-      <strong><img src="assets/icons/home.png" alt="" />Desktop</strong>
+      <strong><img src="assets/icons/user.svg" alt="" />Desktop</strong>
       <div class="menu-footer">
         <button id="reset">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
