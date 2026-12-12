@@ -1,58 +1,401 @@
-<!DOCTYPE html>
-<html>
-
-<head>
-    <title>Home | Ziadin N</title>
+<!doctype html>
+<html lang="en">
+  <head>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="./assets/styles.css" />
-    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
-    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@1,900,700,500,301,701,300,501,401,901,400,2&display=swap"
-        rel="stylesheet">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-</head>
-
-<body>
-    <div class="container">
-        <main>
-            <header>
-                <h1>
-                    Hello, I'm Ziadin
-                </h1>
-                <img src="assets/roll.gif" class="roll" />
-            </header>
-            <hr />
-
-            <section>
-                <h3>
-                    What I'm up to
-                </h3>
-                <ul>
-                    <li>
-                        Computer Science @ Cal Poly SLO
-                    <li>
-                        Previously @ Abnormal Security, Amazon, CrowdStrike, LinkedIn, PagerDuty, Splunk
-                    </li>
-                </ul>
-            </section>
-
-            <section>
-                <h3>
-                    Some Interests
-                </h3>
-                <ul>
-                    <li>Building and collecting keyboards</li>
-                    <li>All things combat sports</li>
-                </ul>
-            </section>
-
-            <figure id="quote">
-                <blockquote>
-                    <p>"Hydration failed because the initial UI does not match what was rendered on the server."</p>
-                </blockquote>
-                <figcaption>—Triangle Framework</figcaption>
-            </figure>
-        </main>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Desktop</title>
+    <meta
+      name="description"
+      content="A 2000s-style desktop portfolio with a homepage, Paint, a music player, and some suspiciously free games."
+    />
+    <link rel="icon" href="assets/icons/home.png" />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script defer src="assets/desktop.js"></script>
+    <noscript>
+      <style>
+        nav,
+        #bar,
+        #home .toolbar,
+        #home .address {
+          display: none;
+        }
+        #home[hidden] {
+          display: block !important;
+          position: static;
+          transform: none;
+          min-width: 0;
+          margin: 12px auto;
+          max-height: calc(100dvh - 24px);
+          overflow: auto;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <nav aria-label="Desktop shortcuts">
+      <button data-open="home">
+        <img src="assets/icons/home.png" alt="" />Homepage
+      </button>
+      <button data-open="files">
+        <img src="assets/icons/files.png" alt="" />My Stuff
+      </button>
+      <button data-open="music">
+        <img src="assets/icons/music.png" alt="" />Music
+      </button>
+      <button data-open="paint">
+        <img src="assets/icons/paint.png" alt="" />Paint
+      </button>
+      <button data-open="games">
+        <img src="assets/icons/games.png" alt="" />Free Games
+      </button>
+      <button data-open="antivirus">
+        <img src="assets/icons/antivirus.png" alt="" />Antivirus
+      </button>
+      <button data-open="bin">
+        <img src="assets/icons/bin.png" alt="" />Recycle Bin
+      </button>
+    </nav>
+    <main>
+      <section hidden id="home" data-name="Homepage">
+        <div class="title">
+          <img src="assets/icons/globe.png" alt="" />Homepage - Internet
+          Explorer
+        </div>
+        <div class="toolbar">
+          <button data-open="home">
+            <img src="assets/icons/home.png" alt="" />Home</button
+          ><button data-open="files">
+            <img src="assets/icons/files.png" alt="" />My Stuff</button
+          ><button data-open="paint">
+            <img src="assets/icons/paint.png" alt="" />Paint</button
+          ><button id="random">
+            <img src="assets/icons/star.png" alt="" />Random
+          </button>
+        </div>
+        <div class="address">
+          Address
+          <div>
+            <img src="assets/icons/globe.png" alt="" /> https://znavarro.me/
+            <span>▾</span>
+          </div>
+          <button id="go"><span>➜</span> Go</button>
+        </div>
+        <article>
+          <div class="marquee">
+            <span
+              >★ WELCOME! ★ WELCOME! ★ WELCOME! ★ WELCOME! ★ WELCOME! ★ WELCOME!
+            </span>
+          </div>
+          <h2>
+            Hey, I'm Ziadin! <img src="assets/roll.gif" alt="Rolling dog" />
+          </h2>
+          <div class="bio">
+            <div class="photo">
+              <img
+                src="assets/typing.webp"
+                alt="A cat furiously typing on a laptop"
+              /><b>Online Now!</b>
+            </div>
+            <div class="info">
+              <h3>About me</h3>
+              Computer Science @ <strong>Cal Poly SLO</strong>
+              <h3>Previously @</h3>
+              Abnormal Security, Amazon, CrowdStrike, LinkedIn, PagerDuty,
+              Splunk
+              <h3>Interests</h3>
+              Building &amp; collecting keyboards<br />All things combat sports
+            </div>
+          </div>
+          <div class="badges">
+            <b>★ BEST VIEWED<small>800 × 600</small></b
+            ><b>♥ I LOVE<small>THE WEB</small></b
+            ><b>⚡ POWERED BY<small>DIET COKE</small></b>
+          </div>
+          <p class="homepage-note">
+            Totally not vibe-coded
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/7/72/Xaathumbup.gif"
+              width="27"
+              height="18"
+              alt="Thumbs up"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+          </p>
+        </article>
+        <footer>
+          ✓ Done
+          <span><img src="assets/icons/globe.png" alt="" />Internet</span>
+        </footer>
+      </section>
+      <aside>
+        <section hidden id="music" data-name="PixelAmp">
+          <div class="title">PIXELAMP</div>
+          <div class="lcd">
+            <div>
+              <output>00:00</output>
+              <div id="meter"></div>
+            </div>
+            <div>
+              <div id="track"></div>
+              <small>128 kbps &nbsp; 44 kHz &nbsp; stereo</small
+              ><input type="range" aria-label="Volume" value="35" />
+            </div>
+          </div>
+          <div class="controls">
+            <button id="prev" aria-label="Previous song">❚◀</button
+            ><button id="play" aria-label="Play">▶</button
+            ><button id="pause" aria-label="Pause">Ⅱ</button
+            ><button id="stop" aria-label="Stop">■</button
+            ><button id="next" aria-label="Next song">▶❚</button
+            ><button id="list">PL</button><em>⚡</em>
+          </div>
+          <div id="playlist" hidden></div>
+        </section>
+        <section hidden id="ad" data-name="Free Games">
+          <div class="title">
+            <img src="assets/icons/star.png" alt="" /><span
+              >Special Offer!</span
+            >
+          </div>
+          <div id="launcher" hidden>
+            <img src="assets/icons/games.png" width="64" alt="" />
+            <strong>FREE GAMES</strong>
+            <div>Loading game library…</div>
+            <div class="progress"></div>
+          </div>
+          <button id="offer">
+            <span>FREE<br />FROG!</span><img src="assets/frog.svg" alt="" /><b
+              >CLAIM NOW »</b
+            >
+          </button>
+          <div
+            class="campaign jackpot"
+            data-title="Congratulations!"
+            data-label="Jackpot"
+            hidden
+          >
+            <strong>YOU ARE VISITOR</strong>
+            <div class="digits">1,000,000</div>
+            <small>Pick a box to claim your prize!</small>
+            <div>
+              <button aria-label="Prize 1">🎁</button
+              ><button aria-label="Prize 2">🎁</button
+              ><button aria-label="Prize 3">🎁</button>
+            </div>
+          </div>
+          <div
+            class="campaign survey"
+            data-title="Smiley Central"
+            data-label="Free smiley"
+            hidden
+          >
+            <div class="file-preview">
+              <img src="assets/smile.jpg" alt="Laughing yellow smiley face" />
+              <div>
+                <strong>Laughing Smiley</strong><br />250 × 250 · JPG · 7.8 KB
+              </div>
+            </div>
+            <div class="survey-intro">
+              <p>Complete a short survey to unlock your FREE smiley.</p>
+              <button>Start survey »</button>
+            </div>
+            <form hidden>
+              <label
+                >How often do you use smileys?
+                <select required>
+                  <option value="">Choose one…</option>
+                  <option>Every day</option>
+                  <option>Once a week</option>
+                  <option>Rarely</option>
+                </select>
+              </label>
+              <label
+                >Where do you use them most?
+                <select required>
+                  <option value="">Choose one…</option>
+                  <option>Instant messages</option>
+                  <option>Email</option>
+                  <option>Forums</option>
+                  <option>Other</option>
+                </select>
+              </label>
+              <button>Unlock download »</button>
+            </form>
+            <div class="survey-done" hidden>
+              <p>Thank you! Your smiley is ready.</p>
+              <a href="assets/smile.jpg" download="smile.jpg">Download JPG »</a>
+            </div>
+          </div>
+          <div
+            class="campaign boost"
+            data-title="SpeedBoost Pro 2003"
+            data-label="SpeedBoost"
+            hidden
+          >
+            <strong>PC TOO SLOW?</strong>
+            <div class="chip">▪ ▪ ▪ ▪ ▪ ▪ ▪ ▪</div>
+            <small>Try our FREE memory optimizer!</small>
+            <button>FREE TRIAL »</button>
+          </div>
+          <div
+            class="campaign arcade"
+            data-title="Win a FREE MP3 player!"
+            data-label="Arcade"
+            hidden
+          >
+            <strong>Catch the monkey!</strong>
+            <small>3 clicks to WIN!!!</small>
+            <div><button aria-label="Catch the monkey">🐵</button></div>
+          </div>
+          <div
+            class="campaign tones"
+            data-title="Ringtone Club™"
+            data-label="Ringtones"
+            hidden
+          >
+            <div class="phone" aria-hidden="true">
+              <div>▮▮▮　▰<br />♫</div>
+              •••<br />•••<br />•••
+            </div>
+            <div>
+              <small>HOT NEW</small><strong>POLYPHONIC<br />RINGTONES</strong>
+              <button>▶ Listen FREE</button>
+            </div>
+          </div>
+          <div
+            class="campaign crush"
+            data-title="♥ Match Finder ♥"
+            data-label="Love Meter"
+            hidden
+          >
+            <strong>♡ Love Meter ♡</strong>
+            <small>How compatible are you two?</small>
+            <div>💌　💌　💌</div>
+            <button>FIND OUT NOW!</button>
+          </div>
+          <div
+            class="campaign faces"
+            data-title="Instant Messenger Extras"
+            data-label="Smileys"
+            hidden
+          >
+            <strong>FREE SMILEYS!</strong>
+            <div>😜 🤪 😍 😂</div>
+            <small>Make your buddies jealous!!!</small>
+            <button>GET THE PACK »</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <section hidden class="popup" id="files" data-name="My Stuff">
+      <div class="title">
+        <img src="assets/icons/files.png" alt="" />My Stuff
+      </div>
+      <div class="paper">
+        <button data-open="quote">
+          <img src="assets/icons/quote.png" alt="" />error.txt</button
+        ><button data-open="cat">
+          <img src="assets/icons/cat.png" alt="" />cat.gif</button
+        ><button data-open="music">
+          <img src="assets/icons/music.png" alt="" />Mixtape</button
+        ><button data-open="games">
+          <img src="assets/icons/games.png" alt="" />Free Games
+        </button>
+      </div>
+    </section>
+    <section hidden class="popup" id="bin" data-name="Recycle Bin">
+      <div class="title">
+        <img src="assets/icons/bin.png" alt="" />Recycle Bin
+      </div>
+      <div class="paper">
+        <button data-open="quote">
+          <img src="assets/icons/quote.png" alt="" />hydration_error.txt
+        </button>
+      </div>
+    </section>
+    <section hidden class="popup" id="quote" data-name="error.txt">
+      <div class="title">
+        <img src="assets/icons/quote.png" alt="" />error.txt - Notepad
+      </div>
+      <div class="paper">
+        “Hydration failed because the initial UI does not match what was
+        rendered on the server.”
+        <p>— Triangle Framework</p>
+      </div>
+    </section>
+    <section hidden class="popup" id="cat" data-name="cat.gif">
+      <div class="title"><img src="assets/icons/cat.png" alt="" />cat.gif</div>
+      <img src="assets/typing.webp" alt="Typing cat" />
+    </section>
+    <section hidden class="popup" id="paint" data-name="Paint">
+      <div class="title">
+        <img src="assets/icons/paint.png" alt="" />Untitled - Paint
+      </div>
+      <div class="paint-tools">
+        <label
+          >Size
+          <select id="size">
+            <option>2</option>
+            <option selected>6</option>
+            <option>14</option>
+            <option>28</option>
+          </select></label
+        >
+        <button id="eraser" aria-pressed="false">Eraser</button>
+        <button id="undo" disabled>Undo</button>
+        <button id="clear">Clear</button>
+        <button id="save">Save PNG</button>
+      </div>
+      <div class="drawing">
+        <canvas width="640" height="400" aria-label="Drawing area"></canvas>
+      </div>
+      <div id="palette" aria-label="Brush colors"></div>
+    </section>
+    <section hidden class="popup" id="antivirus" data-name="Antivirus">
+      <div class="title">
+        <img src="assets/icons/antivirus.png" width="20" alt="" />Antivirus
+      </div>
+      <div class="paper">
+        <img src="assets/icons/antivirus.png" width="60" alt="" />
+        <h3 aria-live="polite" id="status"></h3>
+        <p id="protection-info"></p>
+        <button id="protect"></button>
+      </div>
+    </section>
+    <div id="pets"></div>
+    <div id="menu" hidden>
+      <strong><img src="assets/icons/home.png" alt="" />Desktop</strong>
+      <div class="menu-footer">
+        <button id="reset">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+            <defs>
+              <linearGradient id="reset-green" x2="0" y2="1">
+                <stop stop-color="#9ce650" />
+                <stop offset="1" stop-color="#269124" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#reset-green)"
+              stroke="#246b25"
+              stroke-linejoin="round"
+              d="M5.1 6.2A9.2 9.2 0 1 1 3 15l3.5-1A5.6 5.6 0 1 0 7.8 8.7l3 2.8H2V3.3Z"
+            />
+          </svg>
+          Reset desktop
+        </button>
+      </div>
     </div>
-</body>
-
+    <div id="bar">
+      <button id="start" aria-controls="menu" aria-expanded="false">
+        <img src="assets/icons/star.png" alt="" />start
+      </button>
+      <div id="tasks"></div>
+      <div id="tray">
+        <button id="sound" aria-label="Mute">
+          <img src="assets/icons/sound.png" alt="" /></button
+        ><time></time>
+      </div>
+    </div>
+  </body>
 </html>
