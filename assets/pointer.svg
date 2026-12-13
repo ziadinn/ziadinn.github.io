@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="36" height="36">
+  <path stroke="#7b1f68" stroke-width="6" d="M13 13L44 44"/>
+  <path stroke="#ffabfe" stroke-width="3" d="M13 12L45 44"/>
+  <path fill="#ff4ab1" stroke="#82245a" stroke-linejoin="round" d="M1 1L12 6L21 1L20 12L27 19L16 20L10 29L7 18L0 14L6 10Z"/>
+  <path fill="#fff2fd" d="M9 9L14 11L17 8L16 14L20 17L14 16L11 21L11 15L6 14Z"/>
+  <g fill="#fff" stroke="#fb77dc">
+    <path d="M32 1l2 6 5 2-5 1-2 7-1-7-6-1 6-2Z M7 30l2 5 5 2-5 1-2 6-1-6-5-1 5-2Z"/>
+    <animate attributeName="opacity" values=".1;1;.1" dur=".7s" repeatCount="indefinite"/>
+  </g>
+</svg>

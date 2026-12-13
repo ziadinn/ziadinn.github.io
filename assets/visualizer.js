@@ -43,9 +43,10 @@ function createVisualizer(player, canvas, mode, getAudioContext) {
     const bin = context.sampleRate / samples.length;
     let low = 0,
       high = 0;
-    for (let i = 1; i < spectrum.length; i++) {
+    const limit = Math.min(spectrum.length, Math.ceil(11000 / bin));
+    for (let i = 1; i < limit; i++) {
       if (i * bin < 220) low = Math.max(low, spectrum[i]);
-      if (i * bin > 2400 && i * bin < 11000) high = Math.max(high, spectrum[i]);
+      if (i * bin > 2400) high = Math.max(high, spectrum[i]);
     }
     power = smooth(power, Math.min(1, Math.sqrt(rms * 2.6)));
     bass = smooth(bass, (low / 255) ** 2);
@@ -162,6 +163,15 @@ function createVisualizer(player, canvas, mode, getAudioContext) {
     ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
 
+  // All nine strands share the same envelope and parts of the distortion.
+  const steps = 240;
+  const envelope = Float32Array.from(
+    { length: steps + 1 },
+    (_, i) => 0.3 + 0.7 * Math.sin((Math.PI * i) / steps),
+  );
+  const bend = new Float32Array(steps + 1);
+  const ripple = new Float32Array(steps + 1);
+  const jitter = new Float32Array(steps + 1);
   function electricity(w, h) {
     const mid = h * 0.5;
     const intensity = 0.12 + power * 0.65 + bass * 0.23;
@@ -173,7 +183,11 @@ function createVisualizer(player, canvas, mode, getAudioContext) {
       const tone = hue + i * 34 + 42 * Math.sin(phase + i);
       colors.addColorStop(i / 6, `hsl(${tone},95%,59%)`);
     }
-    const steps = 240;
+    for (let i = 0; i <= steps; i++) {
+      bend[i] = 0.12 * Math.sin((i / steps) * 8 + phase * 1.4) * intensity;
+      ripple[i] = Math.sin(i * 0.22 + phase * 3);
+      jitter[i] = 0.22 * Math.sin(i * 7.2 - phase * 19);
+    }
     ctx.lineJoin = "round";
     for (let strand = 0; strand < 9; strand++) {
       const side = strand % 2 === 0 ? 1 : -1;
@@ -182,20 +196,19 @@ function createVisualizer(player, canvas, mode, getAudioContext) {
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
-        const amplitude = 0.3 + 0.7 * Math.sin(Math.PI * t);
         const signal = samples[Math.floor(t * 750) + strand * 21];
         const wave =
           Math.sin(t * (10 + k * 0.43) + phase * side * 2 + k) *
           Math.sin(t * 7 - phase + k);
         const jag =
-          Math.sin(i * 0.69 + phase * 9 + k) * Math.sin(i * 0.22 + phase * 3) +
+          Math.sin(i * 0.69 + phase * 9 + k) * ripple[i] +
           0.5 * Math.sin(i * 2.93 + phase * 14 + k * 3) +
-          0.22 * Math.sin(i * 7.2 - phase * 19);
+          jitter[i];
         const y =
           mid +
           h *
-            amplitude *
-            (0.12 * Math.sin(t * 8 + phase * 1.4) * intensity +
+            envelope[i] *
+            (bend[i] +
               0.19 * signal +
               intensity * wave * (strand === 0 ? 0.025 : 0.08 + k * 0.024) +
               jag *

@@ -15,7 +15,7 @@ body {
   display: none;
 }
 body {
-  background: #15101a url("wallpaper.jpg") center / cover no-repeat;
+  background: #15101a url("wallpaper.webp") center / cover no-repeat;
   font:
     14px Tahoma,
     Arial,
@@ -419,6 +419,7 @@ footer span {
   font-variant-numeric: tabular-nums;
 }
 #meter {
+  overflow: hidden;
   display: flex;
   align-items: end;
   gap: 1px;
@@ -426,6 +427,7 @@ footer span {
   margin-top: 3px;
 }
 #meter span {
+  height: 27px;
   flex: 1;
   background:
     repeating-linear-gradient(transparent 0 2px, #030e20 2px 3px),
@@ -1367,7 +1369,8 @@ button.playing .play-icon,
 .arcade button {
   position: absolute;
   top: 10px;
-  left: 36%;
+  left: 0;
+  width: 30%;
   font-size: 52px;
   cursor: crosshair;
 }
@@ -1442,11 +1445,8 @@ button.playing .play-icon,
   animation: chase 1.6s linear infinite alternate;
 }
 @keyframes chase {
-  from {
-    left: 0;
-  }
   to {
-    left: 70%;
+    transform: translateX(233.333%);
   }
 }
 .faces div,
@@ -2448,4 +2448,139 @@ nav button.selected img {
 }
 .memory-poll:has(div[hidden]) p {
   margin-top: 19px;
+}
+
+body.fancy-pointer,
+body.fancy-pointer * {
+  cursor: none !important;
+}
+.wand-spark {
+  opacity: 0;
+  left: 0;
+  top: 0;
+  position: fixed;
+  pointer-events: none;
+  z-index: 100003;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 4px 2px #ff70da;
+}
+#pointer {
+  filter: drop-shadow(1px 1px 1px #0006);
+  position: fixed;
+  pointer-events: none;
+  z-index: 100004;
+  top: 0;
+  left: 0;
+}
+
+/* Messenger */
+.msn-face {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+  margin: 0 1px;
+}
+#compose {
+  position: relative;
+}
+#compose #faces {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 4px;
+  z-index: 2;
+  background: #f7fbff;
+  border: 1px solid #4b6e9a;
+  box-shadow: 2px 3px 5px #13254055;
+  display: grid;
+  grid-template-columns: repeat(4, 32px);
+  gap: 1px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 3px;
+}
+#compose #faces button {
+  padding: 0;
+  height: 31px;
+  display: grid;
+  place-items: center;
+}
+#compose #faces button:is(:hover, :focus-visible) {
+  background: #ffedbd;
+  box-shadow: inset 0 0 0 1px #e99f32;
+}
+#sign-in {
+  position: fixed;
+  bottom: 39px;
+  right: 5px;
+  width: min(253px, 96vw);
+  z-index: 99994;
+  background:
+    radial-gradient(
+      ellipse 100% 70% at 90% 115%,
+      #b2d3ff 46%,
+      white 48%,
+      transparent 51%
+    ),
+    linear-gradient(#d0e4fd, white 75%);
+  border: 1px solid #2257ab;
+  border-radius: 7px 7px 2px 2px;
+  box-shadow:
+    inset 0 0 0 2px white,
+    2px 4px 7px #00275555;
+  font:
+    12px Tahoma,
+    Arial,
+    sans-serif;
+  color: #122853;
+  animation: sign-in 260ms ease-out;
+}
+@keyframes sign-in {
+  from {
+    transform: translateY(calc(100% + 8px));
+  }
+}
+#sign-in div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 2px 8px;
+  background: linear-gradient(#ecf7ff, #b2d3ff 40%, #8eb6eb);
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid #6698cd;
+  font:
+    bold 12px "Trebuchet MS",
+    Arial;
+  color: #163d85;
+  text-shadow: 0 1px white;
+}
+#sign-in div button {
+  font: bold 16px/16px Arial;
+  padding: 0 3px;
+  border: 1px solid #6796cc;
+  border-radius: 3px;
+  box-shadow: inset 0 1px white;
+}
+#sign-in > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 12px 19px;
+  text-align: left;
+}
+#sign-in img {
+  width: 45px;
+}
+#sign-in b {
+  display: block;
+  color: #0847b3;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+#sign-in > button:hover b {
+  text-decoration: underline;
 }

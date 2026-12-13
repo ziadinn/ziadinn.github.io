@@ -21,7 +21,7 @@ const ads = all("#campaigns > *").map((panel, index) => {
   win.dataset.name = panel.dataset.label || "Free Frog";
   const title = document.createElement("div");
   title.className = "title";
-  title.innerHTML = '<img src="assets/icons/star.png" alt="">';
+  title.innerHTML = '<img src="assets/icons/star.webp" alt="">';
   title.append(panel.dataset.title || "Special Offer!");
   panel.hidden = false;
   win.append(title, panel);
@@ -110,8 +110,8 @@ function draggable(el, handle = el) {
       const dx = event.clientX - x,
         dy = event.clientY - y;
       if (!moved && Math.hypot(dx, dy) < 5) return;
+      if (!moved && handle === el) el.style.zIndex = ++layer;
       moved = true;
-      if (handle === el) el.style.zIndex = ++layer;
       const left = Math.max(0, Math.min(innerWidth - box.width, box.left + dx));
       const top = Math.max(0, Math.min(bottom - box.height - 3, box.top + dy));
       el.offsetX = startX + (left - box.left) / scale;
@@ -152,7 +152,7 @@ windows.forEach((win) => {
   const app = isAd ? "star" : win.id;
   const icon = new Image();
   icon.src =
-    "assets/icons/" + app + (["media", "msn"].includes(app) ? ".svg" : ".png");
+    "assets/icons/" + app + (["media", "msn"].includes(app) ? ".svg" : ".webp");
   icon.alt = "";
   win.task = button($("#tasks"), label, () => {
     if (win.hidden || !win.task.classList.contains("active")) show(win.id);
@@ -216,15 +216,15 @@ document.addEventListener("pointerdown", (event) => {
   clearSelection();
   const startX = event.clientX,
     startY = event.clientY;
+  // Shortcut bounds stay fixed during a selection. Read them before writing styles.
+  const bounds = icons.map((icon) => icon.getBoundingClientRect());
+  const limit = taskbar.getBoundingClientRect().top;
   const surface = document.body;
   surface.setPointerCapture(event.pointerId);
   surface.onpointermove = (e) => {
     if (e.pointerId !== event.pointerId) return;
     const x = Math.max(0, Math.min(innerWidth, e.clientX));
-    const y = Math.max(
-      0,
-      Math.min(taskbar.getBoundingClientRect().top, e.clientY),
-    );
+    const y = Math.max(0, Math.min(limit, e.clientY));
     const left = Math.min(x, startX),
       top = Math.min(y, startY);
     const right = Math.max(x, startX),
@@ -237,9 +237,9 @@ document.addEventListener("pointerdown", (event) => {
       width: right - left + "px",
       height: bottom - top + "px",
     });
-    for (const icon of icons) {
-      const r = icon.getBoundingClientRect();
-      icon.classList.toggle(
+    for (let i = 0; i < icons.length; i++) {
+      const r = bounds[i];
+      icons[i].classList.toggle(
         "selected",
         left < r.right && top < r.bottom && right > r.left && bottom > r.top,
       );
@@ -664,10 +664,13 @@ const bars = Array.from({ length: 24 }, () =>
 );
 function draw() {
   const sec = Math.floor(beat / 5);
-  $("output").textContent = [Math.floor(sec / 60), sec % 60]
+  if (timer && ($("#music").hidden || document.hidden)) return;
+  const elapsed = [Math.floor(sec / 60), sec % 60]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
-  $("#track").textContent = "0" + (song + 1) + ". " + songs[song][0];
+  if ($("output").textContent !== elapsed) $("output").textContent = elapsed;
+  const title = "0" + (song + 1) + ". " + songs[song][0];
+  if ($("#track").textContent !== title) $("#track").textContent = title;
   // Mirror the two synth voices and their harmonics in the segmented meter.
   const notes = songs[song][1];
   const step = (beat + 15) % 16;
@@ -681,7 +684,8 @@ function draw() {
       4 - Math.abs(i - lead - 7),
     );
     const segments = Math.round(peak * (0.8 + 0.2 * Math.sin(i * 9 + beat)));
-    bar.style.height = (timer ? 3 + segments * 3 : 3) + "px";
+    bar.style.clipPath =
+      "inset(" + (24 - (timer ? segments * 3 : 0)) + "px 0 0)";
   });
 }
 function adjust() {
@@ -895,7 +899,8 @@ function updateTime() {
   const current = formatTime(localPlayer.currentTime);
   const total = formatTime(duration);
   seek.setAttribute("aria-valuetext", current + " of " + total);
-  $("#timecode").textContent = current + " / " + total;
+  const label = current + " / " + total;
+  if ($("#timecode").textContent !== label) $("#timecode").textContent = label;
 }
 function updateTransport() {
   if (!localPlayer) return;

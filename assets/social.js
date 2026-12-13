@@ -87,7 +87,7 @@
     [0, "lag", "yea gimme a sec. found a bunch of old demos on this drive"],
     [4, "void", "pls tell me u still have the one where i aced on dust2"],
     [4, "lag", "ive got 6 mins of u trying to spray ur logo on a chicken"],
-    [3, "void", "send it lol"],
+    [3, "void", "send it lol :D"],
     [5, "lag", "k check ur hotmail"],
     [4, "void", "dude what is this"],
     [
@@ -115,7 +115,7 @@
       "slayer",
       "used to put that there so nobody took my seat while i got food",
     ],
-    [3, "void", "that was YOU??"],
+    [3, "void", "that was YOU?? :O"],
     [6, "lag", "hang on. did u ever finish the bit upstairs"],
     [3, "slayer", "no. the stairs just go up to a wall"],
     [5, "lag", "theres a door here"],
@@ -177,7 +177,7 @@
       "ya i found a plugin on mess.be that updates ur pic when it sees movement",
     ],
     [4, "dial", "all i see is a really depressing carpet"],
-    [4, "static", "welcome to my building"],
+    [4, "static", "welcome to my building (H)"],
     [7, "luna", "oh hey", "far"],
     [3, "luna", "whos that by the stairs"],
     [5, "static", "where"],
@@ -276,7 +276,7 @@
       row.className = who;
       row.textContent = names[who] + (who === "me" ? " say:" : " says:");
       const message = document.createElement("span");
-      message.textContent = text;
+      renderEmoticons(message, text);
       row.append(message);
     } else row.textContent = text;
     const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop < 24;
@@ -393,12 +393,7 @@
     send.disabled = true;
     input.focus();
   };
-  $("#grin").onclick = () => {
-    if (input.value.length < input.maxLength)
-      input.setRangeText("☺", input.selectionStart, input.selectionEnd, "end");
-    input.oninput();
-    input.focus();
-  };
+  setupEmoticons(input);
   $("#nudge").onclick = () => {
     addLine(null, "You have just sent a nudge.");
     nudge();

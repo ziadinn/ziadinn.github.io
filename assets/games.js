@@ -130,7 +130,7 @@
     function move(i) {
       if (locked || i === first) return;
       const image = new Image();
-      image.src = "assets/icons/" + deck[i] + ".png";
+      image.src = "assets/icons/" + deck[i] + ".webp";
       image.alt = deck[i];
       tiles[i].replaceChildren(image);
       tiles[i].ariaLabel = deck[i];

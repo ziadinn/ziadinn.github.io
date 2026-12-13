@@ -4,12 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Site | ZN</title>
-    <link rel="icon" href="assets/icons/home.png" />
-    <link rel="stylesheet" href="assets/styles.css?v=20261212-16" />
-    <script defer src="assets/visualizer.js?v=20261212-8"></script>
-    <script defer src="assets/desktop.js?v=20261212-14"></script>
-    <script defer src="assets/social.js?v=10"></script>
-    <script defer src="assets/games.js"></script>
+    <link rel="icon" href="assets/favicon.png" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261213-4" />
+    <script defer src="assets/visualizer.js?v=20261213-4"></script>
+    <script defer src="assets/desktop.js?v=20261213-4"></script>
+    <script defer src="assets/extras.js?v=20261213-4"></script>
+    <script defer src="assets/social.js?v=11"></script>
+    <script defer src="assets/games.js?v=20261213-4"></script>
     <noscript>
       <style>
         nav,
@@ -33,54 +34,54 @@
   <body>
     <nav aria-label="Desktop shortcuts">
       <button data-open="home">
-        <img src="assets/icons/home.png" alt="" />Homepage
+        <img src="assets/icons/home.webp" alt="" />Homepage
       </button>
       <button data-open="files">
-        <img src="assets/icons/files.png" alt="" />My Stuff
+        <img src="assets/icons/files.webp" alt="" />My Stuff
       </button>
       <button data-open="msn">
         <img src="assets/icons/msn.svg" alt="" />MSN Messenger
       </button>
       <button data-open="music">
-        <img src="assets/icons/music.png" alt="" />Music
+        <img src="assets/icons/music.webp" alt="" />Music
       </button>
       <button data-open="media">
         <img src="assets/icons/media.svg" alt="" />Media Player
       </button>
       <button data-open="paint">
-        <img src="assets/icons/paint.png" alt="" />Paint
+        <img src="assets/icons/paint.webp" alt="" />Paint
       </button>
       <button data-open="games">
-        <img src="assets/icons/games.png" alt="" />Free Games
+        <img src="assets/icons/games.webp" alt="" />Free Games
       </button>
       <button data-open="antivirus">
-        <img src="assets/icons/antivirus.png" alt="" />Antivirus
+        <img src="assets/icons/antivirus.webp" alt="" />Antivirus
       </button>
       <button data-open="bin">
-        <img src="assets/icons/bin.png" alt="" />Recycle Bin
+        <img src="assets/icons/bin.webp" alt="" />Recycle Bin
       </button>
     </nav>
     <main>
       <section hidden id="home" data-name="Homepage">
         <div class="title">
-          <img src="assets/icons/globe.png" alt="" />Homepage - Internet
+          <img src="assets/icons/globe.webp" alt="" />Homepage - Internet
           Explorer
         </div>
         <div class="toolbar">
           <button data-open="home">
-            <img src="assets/icons/home.png" alt="" />Home</button
+            <img src="assets/icons/home.webp" alt="" />Home</button
           ><button data-open="files">
-            <img src="assets/icons/files.png" alt="" />My Stuff</button
+            <img src="assets/icons/files.webp" alt="" />My Stuff</button
           ><button data-open="paint">
-            <img src="assets/icons/paint.png" alt="" />Paint</button
+            <img src="assets/icons/paint.webp" alt="" />Paint</button
           ><button id="random">
-            <img src="assets/icons/star.png" alt="" />Random
+            <img src="assets/icons/star.webp" alt="" />Random
           </button>
         </div>
         <div class="address">
           Address
           <div>
-            <img src="assets/icons/globe.png" alt="" /> https://znavarro.me/
+            <img src="assets/icons/globe.webp" alt="" /> https://znavarro.me/
             <span>▾</span>
           </div>
           <button id="go"><span>➜</span> Go</button>
@@ -144,7 +145,7 @@
         </article>
         <footer>
           ✓ Done
-          <span><img src="assets/icons/globe.png" alt="" />Internet</span>
+          <span><img src="assets/icons/globe.webp" alt="" />Internet</span>
         </footer>
       </section>
       <aside>
@@ -316,11 +317,11 @@
         </section>
         <section id="games" class="popup" data-name="Free Games" hidden>
           <div class="title">
-            <img src="assets/icons/games.png" alt="" />Free Games
+            <img src="assets/icons/games.webp" alt="" />Free Games
           </div>
           <div id="library">
             <div class="arcade-banner">
-              <img src="assets/icons/games.png" alt="" />FREE GAMES
+              <img src="assets/icons/games.webp" alt="" />FREE GAMES
             </div>
             <button data-game="noughts">
               <span class="tile-art">X O</span
@@ -332,7 +333,7 @@
             </button>
             <button data-game="pairs">
               <span class="tile-art"
-                ><img src="assets/icons/star.png" alt="" /></span
+                ><img src="assets/icons/star.webp" alt="" /></span
               ><span
                 >Memory Match<small>Find all eight matching pairs.</small></span
               >
@@ -383,7 +384,11 @@
             hidden
           >
             <div class="file-preview">
-              <img src="assets/smile.jpg" alt="Laughing yellow smiley face" />
+              <img
+                loading="lazy"
+                src="assets/smile.jpg"
+                alt="Laughing yellow smiley face"
+              />
               <div>
                 <strong>Laughing Smiley</strong><br />250 × 250 · JPG · 7.8 KB
               </div>
@@ -565,6 +570,7 @@
             hidden
           >
             <img
+              loading="lazy"
               src="assets/DSC00047.jpg"
               alt="Empty indoor playground with a yellow slide and a single red ball"
             />
@@ -579,35 +585,35 @@
     </main>
     <section hidden class="popup" id="files" data-name="My Stuff">
       <div class="title">
-        <img src="assets/icons/files.png" alt="" />My Stuff
+        <img src="assets/icons/files.webp" alt="" />My Stuff
       </div>
       <div class="paper">
         <button data-open="quote">
-          <img src="assets/icons/quote.png" alt="" />error.txt</button
+          <img src="assets/icons/quote.webp" alt="" />error.txt</button
         ><button data-open="cat">
-          <img src="assets/icons/cat.png" alt="" />cat.gif</button
+          <img src="assets/icons/cat.webp" alt="" />cat.gif</button
         ><button data-open="music">
-          <img src="assets/icons/music.png" alt="" />Mixtape</button
+          <img src="assets/icons/music.webp" alt="" />Mixtape</button
         ><button data-open="media">
           <img src="assets/icons/media.svg" alt="" />Media Player</button
         ><button data-open="games">
-          <img src="assets/icons/games.png" alt="" />Free Games
+          <img src="assets/icons/games.webp" alt="" />Free Games
         </button>
       </div>
     </section>
     <section hidden class="popup" id="bin" data-name="Recycle Bin">
       <div class="title">
-        <img src="assets/icons/bin.png" alt="" />Recycle Bin
+        <img src="assets/icons/bin.webp" alt="" />Recycle Bin
       </div>
       <div class="paper">
         <button data-open="quote">
-          <img src="assets/icons/quote.png" alt="" />hydration_error.txt
+          <img src="assets/icons/quote.webp" alt="" />hydration_error.txt
         </button>
       </div>
     </section>
     <section hidden class="popup" id="quote" data-name="error.txt">
       <div class="title">
-        <img src="assets/icons/quote.png" alt="" />error.txt - Notepad
+        <img src="assets/icons/quote.webp" alt="" />error.txt - Notepad
       </div>
       <div class="paper">
         “Hydration failed because the initial UI does not match what was
@@ -616,9 +622,21 @@
       </div>
     </section>
     <section hidden class="popup" id="cat" data-name="cat.gif">
-      <div class="title"><img src="assets/icons/cat.png" alt="" />cat.gif</div>
+      <div class="title"><img src="assets/icons/cat.webp" alt="" />cat.gif</div>
       <img src="assets/typing.webp" alt="Typing cat" />
     </section>
+    <div id="sign-in" hidden>
+      <div>
+        MSN Messenger<button aria-label="Dismiss sign-in notification">
+          ×
+        </button>
+      </div>
+      <button data-open="msn">
+        <img src="assets/icons/msn.svg" alt="" /><span
+          ><b></b> has just signed in.</span
+        >
+      </button>
+    </div>
     <section hidden id="msn" class="popup" data-name="MSN Messenger">
       <div class="title">
         <img src="assets/icons/msn.svg" alt="" />MSN Messenger
@@ -658,8 +676,10 @@
             <button
               type="button"
               id="grin"
-              data-tip="Insert a smiley"
-              aria-label="Insert a smiley"
+              aria-expanded="false"
+              aria-controls="faces"
+              data-tip="Emoticons"
+              aria-label="Choose an emoticon"
             >
               <svg
                 viewBox="0 0 18 18"
@@ -682,6 +702,7 @@
               Nudge
             </button>
           </div>
+          <div id="faces" role="group" aria-label="Emoticons" hidden></div>
           <input
             type="text"
             maxlength="250"
@@ -694,7 +715,7 @@
     </section>
     <section hidden class="popup" id="paint" data-name="Paint">
       <div class="title">
-        <img src="assets/icons/paint.png" alt="" />Untitled - Paint
+        <img src="assets/icons/paint.webp" alt="" />Untitled - Paint
       </div>
       <div class="paint-tools">
         <label for="size" id="size-label">Size</label>
@@ -760,10 +781,10 @@
     </section>
     <section hidden class="popup" id="antivirus" data-name="Antivirus">
       <div class="title">
-        <img src="assets/icons/antivirus.png" width="20" alt="" />Antivirus
+        <img src="assets/icons/antivirus.webp" width="20" alt="" />Antivirus
       </div>
       <div class="paper">
-        <img src="assets/icons/antivirus.png" width="60" alt="" />
+        <img src="assets/icons/antivirus.webp" width="60" alt="" />
         <h3 aria-live="polite" id="status"></h3>
         <p id="protection-info"></p>
         <button id="protect"></button>
@@ -804,12 +825,12 @@
     </div>
     <div id="bar">
       <button id="start" aria-controls="menu" aria-expanded="false">
-        <img src="assets/icons/star.png" alt="" />start
+        <img src="assets/icons/star.webp" alt="" />start
       </button>
       <div id="tasks"></div>
       <div id="tray">
         <button id="sound" aria-label="Mute">
-          <img src="assets/icons/sound.png" alt="" /></button
+          <img src="assets/icons/sound.webp" alt="" /></button
         ><time></time>
       </div>
     </div>
