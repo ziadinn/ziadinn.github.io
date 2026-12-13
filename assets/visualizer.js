@@ -16,11 +16,7 @@ function createVisualizer(player, canvas, mode, getAudioContext) {
     for (const item of options)
       item.setAttribute("aria-checked", item === option);
   }
-  select(
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? options[2]
-      : options[0],
-  );
+  select(options[0]);
 
   function toggleMenu(open) {
     menu.hidden = !open;

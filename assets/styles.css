@@ -1070,11 +1070,6 @@ button.playing .play-icon,
     font-size: 10px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #offer img {
-    animation: none;
-  }
-}
 
 .marquee {
   display: flex;
@@ -1101,16 +1096,6 @@ button.playing .play-icon,
 @keyframes scroll {
   to {
     transform: translateX(-100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee span {
-    animation: none;
-    white-space: normal;
-    flex: auto;
-  }
-  .marquee span[aria-hidden] {
-    display: none;
   }
 }
 
@@ -1339,32 +1324,30 @@ button.playing .play-icon,
 .smiley {
   font-size: 60px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .arcade button {
-    animation: chase 1.6s linear infinite alternate;
+.arcade button {
+  animation: chase 1.6s linear infinite alternate;
+}
+@keyframes chase {
+  from {
+    left: 0;
   }
-  @keyframes chase {
-    from {
-      left: 0;
-    }
-    to {
-      left: 70%;
-    }
+  to {
+    left: 70%;
   }
-  .faces div,
-  .jackpot button {
-    animation: bounce 0.6s steps(3) infinite;
-  }
-  .jackpot button:nth-child(2) {
-    animation-delay: -0.3s;
-  }
-  .tones .phone {
-    animation: ring 0.33s steps(2) infinite alternate;
-  }
-  @keyframes ring {
-    to {
-      transform: rotate(4deg);
-    }
+}
+.faces div,
+.jackpot button {
+  animation: bounce 0.6s steps(3) infinite;
+}
+.jackpot button:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.tones .phone {
+  animation: ring 0.33s steps(2) infinite alternate;
+}
+@keyframes ring {
+  to {
+    transform: rotate(4deg);
   }
 }
 .survey {
