@@ -7,7 +7,7 @@
     <link rel="icon" href="assets/icons/home.png" />
     <link rel="stylesheet" href="assets/styles.css?v=20261212-16" />
     <script defer src="assets/visualizer.js?v=20261212-8"></script>
-    <script defer src="assets/desktop.js?v=20261212-10"></script>
+    <script defer src="assets/desktop.js?v=20261212-11"></script>
     <script defer src="assets/social.js?v=8"></script>
     <script defer src="assets/games.js"></script>
     <noscript>
@@ -558,6 +558,22 @@
             <small>Make your buddies jealous!!!</small>
             <button>GET THE PACK »</button>
           </div>
+          <div
+            class="campaign memory-poll"
+            data-title="Quick Poll"
+            data-label="Quick Poll"
+            hidden
+          >
+            <img
+              src="assets/DSC00047.jpg"
+              alt="Empty indoor playground with a yellow slide and a single red ball"
+            />
+            <p role="status">Do you remember this place?</p>
+            <div>
+              <button value="yes">Yes</button>
+              <button value="no">No</button>
+            </div>
+          </div>
         </div>
       </aside>
     </main>
@@ -645,7 +661,12 @@
               data-tip="Insert a smiley"
               aria-label="Insert a smiley"
             >
-              <svg viewBox="0 0 18 18" width="17" height="17" aria-hidden="true">
+              <svg
+                viewBox="0 0 18 18"
+                width="17"
+                height="17"
+                aria-hidden="true"
+              >
                 <ellipse cx="6.5" cy="6.5" rx="1" ry="1.7" />
                 <ellipse cx="11.5" cy="6.5" rx="1" ry="1.7" />
                 <path

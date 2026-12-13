@@ -2410,3 +2410,42 @@ nav button.selected img {
   color: #111;
   font-family: "Courier New", monospace;
 }
+
+.memory-poll {
+  height: auto;
+  padding: 5px 5px 10px;
+  background: #09090b;
+  border: 1px solid #555;
+  color: #f6f3e9;
+  justify-content: flex-start;
+  min-height: 216px;
+}
+.memory-poll img {
+  width: 100%;
+  aspect-ratio: 2;
+  border: 1px solid #4d4b42;
+}
+.memory-poll p {
+  margin: 8px 0;
+  font:
+    bold 18px/1.1 "Times New Roman",
+    serif;
+}
+.memory-poll button {
+  width: 65px;
+  padding: 2px;
+  margin: 0 3px;
+  border: 2px outset #eee;
+  background: #dededb;
+  color: black;
+  font:
+    12px Tahoma,
+    Arial,
+    sans-serif;
+}
+.memory-poll button:active {
+  border-style: inset;
+}
+.memory-poll:has(div[hidden]) p {
+  margin-top: 19px;
+}

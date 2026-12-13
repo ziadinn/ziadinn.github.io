@@ -88,6 +88,16 @@
     [4, "void", "pls tell me u still have the one where i aced on dust2"],
     [4, "lag", "ive got 6 mins of u trying to spray ur logo on a chicken"],
     [3, "void", "send it lol"],
+    [5, "lag", "k check ur hotmail"],
+    [4, "void", "dude what is this"],
+    [
+      10,
+      "void",
+      "Fw: Fw: FWD: DO NOT DELETE!! a girl in ohio broke this chain. now every night at 3:17 her phone rings and she can hear herself sleeping. send this to 10 ppl before midnight. sorry i dont make the rules",
+    ],
+    [4, "lag", "rofl wrong attachment"],
+    [5, "slayer", "void why did u just forward it to me 10 times"],
+    [3, "void", "im not taking any chances"],
     [5, "lag", "oh man"],
     [3, "lag", "remember that map we made of the lan cafe"],
     [4, "slayer", "cs_afterhours!!"],
@@ -288,7 +298,10 @@
     const { cursor, remaining, progressKey } = room;
     if (!cursor) return;
     try {
-      localStorage.setItem(progressKey, JSON.stringify({ cursor, remaining }));
+      localStorage.setItem(
+        progressKey,
+        JSON.stringify({ cursor, remaining, revision: 2 }),
+      );
     } catch {
       // In-memory progress still works if storage is blocked.
     }
@@ -297,6 +310,9 @@
     const { story, progressKey } = room;
     try {
       const saved = JSON.parse(localStorage.getItem(progressKey));
+      // Skip the new six-message aside for readers already past it.
+      if (story === gamerz && saved?.revision == null && saved?.cursor > 5)
+        saved.cursor += 6;
       if (
         Number.isInteger(saved?.cursor) &&
         saved.cursor >= 2 &&

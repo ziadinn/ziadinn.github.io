@@ -328,6 +328,18 @@ const offer = $("#offer");
 const antivirus = $("#antivirus");
 const hint = $("#hint");
 const slots = Array(3).fill(null);
+const photoPoll = $(".memory-poll").closest("section");
+const regularAds = ads.filter((win) => win !== photoPoll);
+let pollShown = false;
+for (const answer of all(".memory-poll button")) {
+  answer.onclick = () => {
+    $(".memory-poll p").textContent =
+      answer.value === "yes"
+        ? "We still have your shoes."
+        : "That’s what you said last time.";
+    answer.parentElement.hidden = true;
+  };
+}
 let nextAd = 1;
 let adTimer;
 let adsRunning = false;
@@ -375,9 +387,16 @@ function fillAds(delay) {
     if (!antivirus.hidden) return;
     const slot = slots.indexOf(null);
     if (slot < 0 || !adsRunning || protectedMode) return;
-    while (slots.includes(ads[nextAd])) nextAd = (nextAd + 1) % ads.length;
-    const win = (slots[slot] = ads[nextAd]);
-    nextAd = (nextAd + 1) % ads.length;
+    if (!pollShown && hint.hidden && closedAds >= 3 && Math.random() < 1 / 12) {
+      slots[slot] = photoPoll;
+      pollShown = true;
+    } else {
+      while (slots.includes(regularAds[nextAd]))
+        nextAd = (nextAd + 1) % regularAds.length;
+      slots[slot] = regularAds[nextAd];
+      nextAd = (nextAd + 1) % regularAds.length;
+    }
+    const win = slots[slot];
     resetOffer(win.lastElementChild);
     win.hidden = win.task.hidden = false;
     focusWindow(win);
