@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <style>
+    .coat,.number,.inside{display:none}
+    #far:target ~ .coat {display:block;transform:translate(71px,59px) scale(.26)}
+    #near:target ~ .coat,#door:target ~ .coat {display:block;transform:translate(26px,45px) scale(.62)}
+    #door:target ~ .number,#empty:target ~ .number,#inside:target ~ .inside{display:block}
+  </style>
+  <defs>
+    <linearGradient id="walls"><stop stop-color="#18221e"/><stop offset=".5" stop-color="#c7d2a1"/><stop offset="1" stop-color="#233033"/></linearGradient>
+    <linearGradient id="yellow"><stop stop-color="#594313"/><stop offset=".56" stop-color="#f3c342"/><stop offset="1" stop-color="#947207"/></linearGradient>
+    <radialGradient id="edge"><stop offset=".4" stop-opacity="0"/><stop offset="1" stop-opacity=".85"/></radialGradient>
+    <filter id="noise"><feTurbulence baseFrequency=".47" numOctaves="3" stitchTiles="stitch"/></filter>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="#000" opacity=".25" d="M0 1h4"/></pattern>
+  </defs>
+  <g id="far"/><g id="near"/><g id="door"/><g id="empty"/><g id="inside"/>
+  <rect width="160" height="160" fill="url(#walls)"/>
+  <path fill="#293831" d="M0 0h160l-57 49H57Z"/>
+  <path fill="#443432" d="M0 160v-13l58-46h44l58 46v13Z"/>
+  <path stroke="#191e1b" stroke-width="4" d="M0 147l58-46h44l58 46" fill="none"/>
+  <path fill="#1a201d" d="M7 20l26 15v84L7 139ZM43 44l9 4v56l-9 6ZM153 20l-26 15v84l26 20ZM117 44l-9 4v56l9 6Z"/>
+  <path fill="#edffda" d="M44 7h72l-9 10H53ZM66 34h28l-5 5H71Z"/>
+  <path fill="#202620" d="M62 101V56h36v45Z"/><rect x="68" y="46" width="24" height="7" fill="#bf301b"/>
+  <text class="number" x="65" y="81" fill="#fffde9" font-family="monospace" font-size="24">3B</text>
+  <g class="coat">
+    <path fill="#111819" d="M10 75h49l-4 67H38l-4-49-5 49H12Z"/>
+    <path fill="url(#yellow)" d="M21 26Q9 -5 34 0Q56 0 47 26L61 35L69 84H59L50 54L56 96H12L17 55L10 84H0L6 35Z"/>
+    <path fill="#211f1c" d="M16 15l27-8 2 9-26 6Z"/>
+    <path fill="#57411c" d="M16 23q17 15 34 0l-13 18Z"/>
+  </g>
+  <g class="inside">
+    <rect width="160" height="160" fill="#111616"/>
+    <path fill="#bfb981" d="M73 0h25v160H73Z"/>
+    <path fill="#deae20" d="M73 61l25 12v87H73Z"/>
+    <rect x="9" y="47" width="43" height="36" rx="5" fill="#886e44"/>
+    <rect x="115" y="76" width="45" height="22" fill="#84744d"/>
+    <path d="M34 64q44 29 111 23" stroke="black" stroke-width="13" fill="none"/>
+    <path d="M34 64q44 29 111 23" stroke="#c3b398" stroke-width="9" stroke-dasharray="9 3" fill="none"/>
+  </g>
+  <rect width="160" height="160" fill="url(#edge)"/>
+  <rect width="160" height="160" filter="url(#noise)" opacity=".36"/>
+  <rect width="160" height="160" fill="url(#lines)"/>
+</svg>

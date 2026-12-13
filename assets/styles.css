@@ -2071,3 +2071,342 @@ nav button.selected img {
   max-width: min(320px, 95vw);
   overflow-wrap: anywhere;
 }
+
+/* Homepage hit counter */
+.photo button {
+  padding: 0;
+}
+.photo button:hover {
+  text-decoration: underline;
+  color: green;
+}
+#visitors {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px auto 0;
+  padding: 0;
+  color: #243e77;
+  font:
+    bold 11px Verdana,
+    sans-serif;
+}
+.odometer {
+  display: flex;
+  position: relative;
+  background: #17171e;
+  border: 3px ridge #a9aab4;
+  box-shadow: 0 1px 2px #0005;
+  perspective: 100px;
+}
+.odometer i {
+  width: 15px;
+  height: 22px;
+  font:
+    bold 19px/22px "Courier New",
+    monospace;
+  color: white;
+  border-right: 1px solid #52565c;
+  background: linear-gradient(
+    #15151d,
+    #434651 46%,
+    black 49%,
+    #24252a 54%,
+    #090909
+  );
+}
+.odometer i:last-of-type {
+  color: #ff695f;
+}
+.odometer svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  fill: none;
+  stroke: white;
+  stroke-width: 0.8;
+  opacity: 0;
+  filter: drop-shadow(0 1px 0 black);
+}
+.broken svg {
+  opacity: 1;
+}
+.broken i:nth-of-type(5) {
+  rotate: 14deg;
+  translate: 0 3px;
+}
+.broken i:last-of-type {
+  rotate: -12deg;
+  translate: 0 2px;
+}
+.odometer span {
+  position: absolute;
+  top: 8px;
+  left: 66px;
+  width: 10px;
+  height: 15px;
+  z-index: 2;
+  background: linear-gradient(115deg, #fff, #bbcfe5ac 55%, #455272);
+  clip-path: polygon(0 0, 100% 34%, 40% 100%);
+  pointer-events: none;
+}
+
+/* Messenger conversation */
+#msn {
+  width: min(435px, 96vw);
+  top: 12%;
+  background: #e8f1fc;
+  color: #163568;
+  font:
+    12px Tahoma,
+    Arial,
+    sans-serif;
+}
+.msn-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background:
+    radial-gradient(
+      ellipse 80% 110% at 96% -30%,
+      #fff9 69%,
+      #fff 70%,
+      transparent 73%
+    ),
+    linear-gradient(#edf7ff, #a2c7f3);
+  border-bottom: 1px solid #7ea4d0;
+}
+.msn-banner img {
+  width: 40px;
+}
+.msn-rooms {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+.msn-rooms button {
+  font:
+    bold 13px "Trebuchet MS",
+    Arial;
+  border: 1px solid #7a9cca;
+  border-radius: 5px 5px 2px 2px;
+  padding: 4px 9px;
+  background: linear-gradient(#f5fbff, #b0cff2);
+  box-shadow: inset 0 1px white;
+  color: #23446f;
+}
+.msn-rooms button:hover {
+  border-color: #144dae;
+}
+.msn-rooms button[aria-pressed="true"] {
+  background: linear-gradient(#ffffff, #edf6ff);
+  box-shadow: inset 0 3px #ffbe46;
+  color: #14368a;
+}
+.msn-rooms button::before {
+  display: inline-block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: radial-gradient(at 30% 20%, white, #75db34 40%, #147d13);
+}
+.msn-body {
+  position: relative;
+}
+#hallway {
+  padding: 0;
+  cursor: zoom-in;
+  width: 100%;
+}
+#hallway img {
+  display: block;
+}
+/* A filter on the button would re-anchor the enlarged image during a press. */
+#hallway:active {
+  filter: none;
+}
+#hallway:active img {
+  filter: brightness(0.85);
+}
+#hallway[aria-expanded="true"] {
+  cursor: zoom-out;
+}
+#hallway[aria-expanded="true"] img {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  z-index: 1;
+  width: min(198px, 62%);
+  box-shadow: 2px 4px 10px #1238;
+}
+.portraits:has(#hallway[aria-expanded="true"]) {
+  justify-content: flex-end;
+}
+#messages p.luna span {
+  color: #802d99;
+  font-family: Verdana, sans-serif;
+}
+#messages p.static span {
+  color: #222;
+  font-family: "Courier New", monospace;
+}
+#messages p.dial span {
+  color: #086752;
+}
+@media (max-width: 390px) {
+  .msn-banner {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .msn-rooms button {
+    padding: 4px 6px;
+  }
+}
+.msn-banner small {
+  font-size: 12px;
+}
+.msn-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 74px;
+  column-gap: 8px;
+  padding: 9px 9px 6px;
+  background: linear-gradient(110deg, #e6f3ff, #bdd6f6);
+}
+#messages,
+#compose,
+.portraits img {
+  background: white;
+  border: 1px solid #7795bc;
+  border-radius: 5px;
+  box-shadow:
+    0 1px white,
+    inset 0 1px 3px #26437026;
+}
+#messages {
+  height: clamp(164px, 34vh, 265px);
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding: 8px;
+  user-select: text;
+  overflow-wrap: anywhere;
+  color: #666;
+}
+#messages p {
+  margin: 0 0 7px;
+}
+#messages p span {
+  display: block;
+  margin-left: 12px;
+  font: 14px/1.3 Arial;
+  color: #193cb3;
+}
+#messages p.void span {
+  color: #be197b;
+  font-family: "Comic Sans MS", cursive;
+}
+#messages p.lag span {
+  color: #007349;
+  font-weight: bold;
+}
+#messages p.me span {
+  color: black;
+}
+#messages em {
+  display: block;
+  color: #72778c;
+  margin-bottom: 7px;
+  font-size: 11px;
+}
+.portraits {
+  grid-column: 2;
+  grid-row: 1/4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.portraits img {
+  width: 100%;
+  padding: 3px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  outline: 2px solid #73c845;
+  outline-offset: -3px;
+}
+#typing {
+  height: 22px;
+  font:
+    italic 11px/22px Tahoma,
+    Arial;
+}
+#compose {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  padding: 0 5px 5px;
+  gap: 4px;
+}
+#compose div {
+  grid-column: 1/-1;
+  margin: 0 -5px;
+  padding: 1px 4px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(white, #c2daf9);
+  border-bottom: 1px solid #94acd2;
+}
+#compose div button {
+  vertical-align: middle;
+  padding: 2px 5px;
+}
+#compose div button:hover {
+  background: #ffffffa3;
+  box-shadow: 0 0 0 1px #84a4cc;
+}
+#grin svg {
+  display: block;
+  background: radial-gradient(at 40% 25%, white, #ffdf33 50%, #ef9700);
+  border-radius: 50%;
+  fill: currentColor;
+  color: #382500;
+}
+#nudge:before {
+  content: "»";
+  color: #e86400;
+  font: bold 16px/1 Arial;
+  margin-right: 4px;
+}
+#compose input {
+  min-width: 0;
+  width: 100%;
+  border: none;
+  appearance: none;
+  background: white;
+  color: black;
+  font: 16px Arial;
+}
+#compose input:focus {
+  outline: 1px dotted #829dc1;
+}
+#send {
+  font-weight: bold;
+  background: linear-gradient(white, #c7dbf9);
+  border: 1px solid #7390bd;
+  border-radius: 4px;
+  min-height: 34px;
+  padding: 0 9px;
+}
+#send:disabled {
+  color: #8796ae;
+  cursor: default;
+}
+@media (max-width: 420px) {
+  .msn-body {
+    grid-template-columns: minmax(0, 1fr) 51px;
+  }
+}
+#messages p.pc4 span {
+  color: #111;
+  font-family: "Courier New", monospace;
+}

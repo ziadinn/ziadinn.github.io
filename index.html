@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Site | ZN</title>
     <link rel="icon" href="assets/icons/home.png" />
-    <link rel="stylesheet" href="assets/styles.css?v=20261212-9" />
+    <link rel="stylesheet" href="assets/styles.css?v=20261212-16" />
     <script defer src="assets/visualizer.js?v=20261212-8"></script>
-    <script defer src="assets/desktop.js?v=20261212-9"></script>
+    <script defer src="assets/desktop.js?v=20261212-10"></script>
+    <script defer src="assets/social.js?v=8"></script>
     <script defer src="assets/games.js"></script>
     <noscript>
       <style>
@@ -36,6 +37,9 @@
       </button>
       <button data-open="files">
         <img src="assets/icons/files.png" alt="" />My Stuff
+      </button>
+      <button data-open="msn">
+        <img src="assets/icons/msn.svg" alt="" />MSN Messenger
       </button>
       <button data-open="music">
         <img src="assets/icons/music.png" alt="" />Music
@@ -93,7 +97,9 @@
               <img
                 src="assets/typing.webp"
                 alt="A cat furiously typing on a laptop"
-              /><b>Online Now!</b>
+              /><button data-open="msn" data-tip="Join the MSN conversation">
+                <b>Online Now!</b>
+              </button>
             </div>
             <div class="info">
               <h3>About me</h3>
@@ -110,6 +116,20 @@
             ><b>♥ I LOVE<small>THE WEB</small></b
             ><b>⚡ POWERED BY<small>DIET COKE</small></b>
           </div>
+          <button
+            id="visitors"
+            aria-label="Replay the pretend visitor counter"
+            data-tip="Give the counter a tap"
+          >
+            Visitors
+            <span class="odometer" aria-hidden="true">
+              <svg viewBox="0 0 105 22">
+                <path
+                  d="M68 10 60 8 51 11 42 7 23 9 16 5 0 4 M51 11 46 17 30 22 M68 10 61 4 59 0 M68 10 72 4 81 0 M68 10 81 8 89 11 105 3 M81 8 87 0 M68 10 78 15 83 14 95 22 M68 10 69 15 65 22 M68 10 61 14 58 22 M62 8 64 6 71 6 74 10 72 12 69 14 63 13Z"
+                />
+              </svg>
+            </span>
+          </button>
           <p class="homepage-note">
             Totally not vibe-coded
             <img
@@ -582,6 +602,74 @@
     <section hidden class="popup" id="cat" data-name="cat.gif">
       <div class="title"><img src="assets/icons/cat.png" alt="" />cat.gif</div>
       <img src="assets/typing.webp" alt="Typing cat" />
+    </section>
+    <section hidden id="msn" class="popup" data-name="MSN Messenger">
+      <div class="title">
+        <img src="assets/icons/msn.svg" alt="" />MSN Messenger
+      </div>
+      <div class="msn-banner">
+        <img src="assets/icons/msn.svg" alt="" />
+        <div>
+          <div class="msn-rooms" role="group" aria-label="Conversations">
+            <button data-room="gamerz" aria-pressed="true">gamerz</button>
+            <button data-room="night" aria-pressed="false">night shift</button>
+          </div>
+          <small>n00bSlay3r, xX_V0iD_Xx, LagZilla and you</small>
+        </div>
+      </div>
+      <div class="msn-body">
+        <div
+          id="messages"
+          role="log"
+          aria-label="Group conversation"
+          tabindex="0"
+        ></div>
+        <div class="portraits">
+          <img id="buddy-picture" src="assets/typing.webp" alt="" />
+          <button
+            id="hallway"
+            aria-label="Enlarge hallway picture"
+            aria-expanded="false"
+            hidden
+          >
+            <img alt="Grainy hallway outside flat 3B" />
+          </button>
+          <img src="assets/icons/user.svg" alt="" />
+        </div>
+        <div id="typing"></div>
+        <form id="compose" autocomplete="off">
+          <div>
+            <button
+              type="button"
+              id="grin"
+              data-tip="Insert a smiley"
+              aria-label="Insert a smiley"
+            >
+              <svg viewBox="0 0 18 18" width="17" height="17" aria-hidden="true">
+                <ellipse cx="6.5" cy="6.5" rx="1" ry="1.7" />
+                <ellipse cx="11.5" cy="6.5" rx="1" ry="1.7" />
+                <path
+                  d="M4.5 10Q9 17 13.5 10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button type="button" id="nudge" data-tip="Send a nudge">
+              Nudge
+            </button>
+          </div>
+          <input
+            type="text"
+            maxlength="250"
+            aria-label="Message"
+            spellcheck="false"
+          />
+          <button id="send" disabled>Send</button>
+        </form>
+      </div>
     </section>
     <section hidden class="popup" id="paint" data-name="Paint">
       <div class="title">

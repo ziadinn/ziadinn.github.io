@@ -151,7 +151,8 @@ windows.forEach((win) => {
   const isAd = ads.includes(win);
   const app = isAd ? "star" : win.id;
   const icon = new Image();
-  icon.src = "assets/icons/" + app + (app === "media" ? ".svg" : ".png");
+  icon.src =
+    "assets/icons/" + app + (["media", "msn"].includes(app) ? ".svg" : ".png");
   icon.alt = "";
   win.task = button($("#tasks"), label, () => {
     if (win.hidden || !win.task.classList.contains("active")) show(win.id);
