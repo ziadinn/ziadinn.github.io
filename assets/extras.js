@@ -81,7 +81,7 @@
   ];
   let previous, dismissal, alarm;
   // Keep the deadline across tab switches, without queuing missed sign-ins.
-  let due = performance.now() + 45000;
+  let due = performance.now() + 30000;
   function placePopup() {
     const host = document.fullscreenElement || document.body;
     if (popup.parentElement !== host) host.append(popup);
