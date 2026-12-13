@@ -146,7 +146,7 @@ function button(parent, label, action) {
 windows.forEach((win) => {
   const title = win.querySelector(".title");
   win.setAttribute("aria-label", win.dataset.name);
-  title.title = "Drag to move";
+  title.dataset.tip = "Drag to move";
   const label = win.dataset.name;
   const isAd = ads.includes(win);
   const app = isAd ? "star" : win.id;
@@ -455,14 +455,79 @@ all(".jackpot button").forEach((box, index) => {
   };
 });
 
+function setupChoiceMenu(field, onSelect) {
+  const trigger = field.querySelector("button");
+  const choices = field.querySelector('[role="menu"]');
+  const items = [...choices.children];
+
+  function toggle(open) {
+    choices.hidden = !open;
+    trigger.setAttribute("aria-expanded", open);
+    if (open)
+      (choices.querySelector('[aria-checked="true"]') || items[0]).focus();
+  }
+  trigger.onclick = () => toggle(choices.hidden);
+  for (const item of items) {
+    if (!item.hasAttribute("aria-checked"))
+      item.setAttribute("aria-checked", false);
+    item.onclick = () => {
+      for (const other of items)
+        other.setAttribute("aria-checked", other === item);
+      trigger.textContent = item.textContent.trim();
+      toggle(false);
+      trigger.focus();
+      onSelect(item);
+    };
+  }
+  field.onkeydown = (event) => {
+    const key = event.key;
+    if (key === "Escape" && !choices.hidden) {
+      event.preventDefault();
+      event.stopPropagation();
+      toggle(false);
+      trigger.focus();
+    } else if (key === "ArrowDown" || key === "ArrowUp") {
+      event.preventDefault();
+      if (choices.hidden) return toggle(true);
+      const next = items.indexOf(event.target) + (key === "ArrowDown" ? 1 : -1);
+      items[(next + items.length) % items.length].focus();
+    }
+  };
+  function dismiss(event) {
+    if (!choices.hidden && !field.contains(event.target)) toggle(false);
+  }
+  document.addEventListener("pointerdown", dismiss);
+  document.addEventListener("focusin", dismiss);
+  return () => toggle(false);
+}
+
 const survey = $(".survey form");
+const unlock = survey.querySelector('[type="submit"]');
+const fields = all(".survey .xp-field");
+for (const field of fields) {
+  const trigger = field.querySelector("button");
+  const placeholder = trigger.textContent;
+  const closeMenu = setupChoiceMenu(field, () => {
+    unlock.disabled = fields.some(
+      (f) => !f.querySelector('[aria-checked="true"]'),
+    );
+  });
+  survey.addEventListener("reset", () => {
+    closeMenu();
+    trigger.textContent = placeholder;
+    for (const item of field.querySelectorAll("[aria-checked]"))
+      item.setAttribute("aria-checked", false);
+    unlock.disabled = true;
+  });
+}
 $(".survey-intro button").onclick = () => {
   $(".survey-intro").hidden = true;
   survey.hidden = false;
-  survey.querySelector("select").focus();
+  survey.querySelector("button").focus();
 };
 survey.onsubmit = (event) => {
   event.preventDefault();
+  if (unlock.disabled) return;
   survey.hidden = true;
   survey.reset();
   $(".survey-done").hidden = false;
@@ -580,7 +645,7 @@ highlightTrack();
 listButton.onclick = () => {
   playlist.hidden = !playlist.hidden;
   listButton.setAttribute("aria-expanded", String(!playlist.hidden));
-  listButton.title = playlist.hidden ? "Show playlist" : "Hide playlist";
+  listButton.dataset.tip = playlist.hidden ? "Show playlist" : "Hide playlist";
 };
 const bars = Array.from({ length: 24 }, () =>
   $("#meter").appendChild(document.createElement("span")),
@@ -591,12 +656,29 @@ function draw() {
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
   $("#track").textContent = "0" + (song + 1) + ". " + songs[song][0];
-  bars.forEach((bar) => (bar.style.height = 3 + Math.random() * 24 + "px"));
+  // Mirror the two synth voices and their harmonics in the segmented meter.
+  const notes = songs[song][1];
+  const step = (beat + 15) % 16;
+  const lead = notes[step] - 55;
+  const bass = notes[step < 8 ? 0 : 8] - 55;
+  bars.forEach((bar, i) => {
+    const peak = Math.max(
+      0,
+      8 - Math.abs(i - lead) * 1.6,
+      6 - Math.abs(i - bass) * 1.5,
+      4 - Math.abs(i - lead - 7),
+    );
+    const segments = Math.round(peak * (0.8 + 0.2 * Math.sin(i * 9 + beat)));
+    bar.style.height = (timer ? 3 + segments * 3 : 3) + "px";
+  });
 }
 function adjust() {
+  paintRange(volume);
+  volume.dataset.tip = "Volume: " + volume.value + "%";
   if (gain) gain.gain.value = muted ? 0 : volume.value / 1200;
 }
 volume.oninput = adjust;
+adjust();
 $("#sound").onclick = () => {
   muted = !muted;
   if (localPlayer) localPlayer.muted = muted;
@@ -639,7 +721,7 @@ function play() {
 function setPlayback(playing) {
   const control = $("#play");
   control.classList.toggle("playing", playing);
-  control.ariaLabel = control.title = playing ? "Pause" : "Play";
+  control.ariaLabel = control.dataset.tip = playing ? "Pause" : "Play";
 }
 function pause() {
   setPlayback(false);
@@ -664,6 +746,9 @@ $("#music .close").addEventListener("click", stop);
 draw();
 
 // Paint keeps a bounded stack of snapshots, including before clearing the page.
+setupChoiceMenu($("#brush-size"), (option) => {
+  $("#size").value = option.value;
+});
 const sheet = $("#paint canvas");
 const brush = sheet.getContext("2d");
 const undoStack = [];
@@ -719,7 +804,7 @@ for (const color of [
     eraser.ariaPressed = "false";
   });
   swatch.style.background = color;
-  swatch.title = swatch.ariaLabel = color;
+  swatch.dataset.tip = swatch.ariaLabel = color;
   swatch.ariaPressed = String(color === ink);
 }
 function point(event) {
@@ -804,10 +889,10 @@ function updateTransport() {
   if (!localPlayer) return;
   const playing = !localPlayer.paused && !localPlayer.ended;
   mediaPlay.classList.toggle("playing", playing);
-  mediaPlay.ariaLabel = mediaPlay.title = playing ? "Pause" : "Play";
+  mediaPlay.ariaLabel = mediaPlay.dataset.tip = playing ? "Pause" : "Play";
   const silent = localPlayer.muted || !localPlayer.volume;
   mediaMute.classList.toggle("muted", silent);
-  mediaMute.ariaLabel = mediaMute.title = silent ? "Unmute" : "Mute";
+  mediaMute.ariaLabel = mediaMute.dataset.tip = silent ? "Unmute" : "Mute";
   paintRange(mediaVolume);
 }
 for (const player of all("#media video, #media audio")) {
@@ -862,7 +947,9 @@ function syncFullscreen() {
     document.fullscreenElement === playerBody ||
     mediaWindow.classList.contains("maximized");
   expand.classList.toggle("expanded", full);
-  expand.ariaLabel = expand.title = full ? "Exit full screen" : "Full screen";
+  expand.ariaLabel = expand.dataset.tip = full
+    ? "Exit full screen"
+    : "Full screen";
 }
 function exitPlayerFullscreen() {
   if (document.fullscreenElement === playerBody) document.exitFullscreen();
@@ -908,7 +995,7 @@ function resetMedia(message = "Ready") {
   promptTitle.textContent = "Drop a video or audio file here";
   promptNote.textContent = "Plays on your device. Nothing is uploaded.";
   mediaStatus.textContent = message;
-  mediaStatus.title = message;
+  mediaStatus.dataset.tip = message;
 }
 function openMedia(file) {
   if (!file) return;
@@ -932,7 +1019,7 @@ function openMedia(file) {
   $(".media-prompt").hidden = !audioOnly;
   promptTitle.textContent = file.name;
   promptNote.textContent = "Local audio";
-  mediaStatus.textContent = mediaStatus.title = file.name;
+  mediaStatus.textContent = mediaStatus.dataset.tip = file.name;
   player.hidden = false;
   player.muted = muted;
   player.onplay = pause;
@@ -973,3 +1060,38 @@ document.addEventListener("drop", (event) => {
   event.preventDefault();
   openMedia(event.dataTransfer.files[0]);
 });
+
+// Keep hover hints inside the desktop, including the fullscreen media player.
+const tip = document.createElement("div");
+tip.id = "desktop-tip";
+tip.hidden = true;
+tip.setAttribute("aria-hidden", "true");
+let tipTimer, tipTarget;
+function hideTip() {
+  clearTimeout(tipTimer);
+  tip.hidden = true;
+  tipTarget = null;
+}
+document.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || event.buttons) return;
+  const target = event.target.closest("button, [data-tip]");
+  if (target === tipTarget) return;
+  hideTip();
+  if (!target?.dataset.tip) return;
+  tipTarget = target;
+  tipTimer = setTimeout(() => {
+    if (!target.matches(":hover")) return hideTip();
+    (document.fullscreenElement || document.body).append(tip);
+    tip.textContent = target.dataset.tip;
+    tip.hidden = false;
+    tip.style.left =
+      Math.min(event.clientX + 10, innerWidth - tip.offsetWidth - 3) + "px";
+    tip.style.top =
+      (event.clientY + 22 + tip.offsetHeight < innerHeight
+        ? event.clientY + 20
+        : event.clientY - tip.offsetHeight - 5) + "px";
+  }, 500);
+});
+for (const event of ["pointerdown", "keydown", "blur", "resize"])
+  window.addEventListener(event, hideTip);
+document.documentElement.addEventListener("pointerleave", hideTip);

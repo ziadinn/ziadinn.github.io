@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Site | ZN</title>
     <link rel="icon" href="assets/icons/home.png" />
-    <link rel="stylesheet" href="assets/styles.css?v=20261212-7" />
-    <script defer src="assets/visualizer.js?v=20261212-7"></script>
-    <script defer src="assets/desktop.js?v=20261212-3"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=20261212-9" />
+    <script defer src="assets/visualizer.js?v=20261212-8"></script>
+    <script defer src="assets/desktop.js?v=20261212-9"></script>
     <script defer src="assets/games.js"></script>
     <noscript>
       <style>
@@ -129,7 +129,7 @@
       </section>
       <aside>
         <section hidden id="music" data-name="PixelAmp">
-          <div class="title">PIXELAMP</div>
+          <div class="title"><span>PIXELAMP</span></div>
           <div class="lcd">
             <div>
               <output>00:00</output>
@@ -137,23 +137,29 @@
             </div>
             <div>
               <div id="track"></div>
-              <small>128 kbps &nbsp; 44 kHz &nbsp; stereo</small
-              ><input type="range" aria-label="Volume" value="35" />
+              <small><b>128</b> kbps <b>44</b> kHz <em>STEREO</em></small>
+              <label
+                >VOL<input
+                  type="range"
+                  aria-label="Volume"
+                  max="100"
+                  value="35"
+              /></label>
             </div>
           </div>
           <div class="controls">
-            <button id="prev" aria-label="Previous song" title="Previous">
+            <button id="prev" aria-label="Previous song" data-tip="Previous">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 4h3v16H4zM20 4 8 12l12 8z" />
               </svg>
             </button>
-            <button id="play" aria-label="Play" title="Play">
+            <button id="play" aria-label="Play" data-tip="Play">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path class="play-icon" d="M6 3v18l15-9z" />
                 <path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z" />
               </svg>
             </button>
-            <button id="next" aria-label="Next song" title="Next">
+            <button id="next" aria-label="Next song" data-tip="Next">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M17 4h3v16h-3zM4 4v16l12-8z" />
               </svg>
@@ -163,7 +169,7 @@
               id="list"
               aria-controls="playlist"
               aria-expanded="false"
-              title="Show playlist"
+              data-tip="Show playlist"
             >
               <svg viewBox="0 0 20 16" aria-hidden="true">
                 <path
@@ -192,7 +198,7 @@
                   aria-haspopup="menu"
                   aria-expanded="false"
                   aria-controls="visual-options"
-                  title="Audio visualization"
+                  data-tip="Audio visualization"
                 ></button>
                 <div
                   id="visual-options"
@@ -225,19 +231,19 @@
                 value="0"
               />
               <div class="deck">
-                <button id="media-play" aria-label="Play" title="Play">
+                <button id="media-play" aria-label="Play" data-tip="Play">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path class="play-icon" d="M6 3v18l15-9z" />
                     <path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z" />
                   </svg>
                 </button>
-                <button id="media-stop" aria-label="Stop" title="Stop">
+                <button id="media-stop" aria-label="Stop" data-tip="Stop">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M5 5h14v14H5z" />
                   </svg>
                 </button>
                 <span id="timecode"></span>
-                <button id="media-mute" aria-label="Mute" title="Mute">
+                <button id="media-mute" aria-label="Mute" data-tip="Mute">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M1 9h5l6-5v16l-6-5H1z" />
                     <g fill="none" stroke="currentColor" stroke-width="2">
@@ -255,7 +261,7 @@
                 <button
                   id="expand"
                   aria-label="Full screen"
-                  title="Full screen"
+                  data-tip="Full screen"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -367,26 +373,107 @@
               <button>Start survey »</button>
             </div>
             <form hidden>
-              <label
-                >How often do you use smileys?
-                <select required>
-                  <option value="">Choose one…</option>
-                  <option>Every day</option>
-                  <option>Once a week</option>
-                  <option>Rarely</option>
-                </select>
-              </label>
-              <label
-                >Where do you use them most?
-                <select required>
-                  <option value="">Choose one…</option>
-                  <option>Instant messages</option>
-                  <option>Email</option>
-                  <option>Forums</option>
-                  <option>Other</option>
-                </select>
-              </label>
-              <button>Unlock download »</button>
+              <div class="xp-field">
+                <label id="frequency-label" for="frequency"
+                  >How often do you use smileys?</label
+                >
+                <button
+                  type="button"
+                  id="frequency"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="frequency-choices"
+                  aria-labelledby="frequency-label frequency"
+                >
+                  Choose one…
+                </button>
+                <div
+                  id="frequency-choices"
+                  role="menu"
+                  aria-labelledby="frequency-label"
+                  hidden
+                >
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                    tabindex="-1"
+                  >
+                    Every day
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                    tabindex="-1"
+                  >
+                    Once a week
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                    tabindex="-1"
+                  >
+                    Rarely
+                  </button>
+                </div>
+              </div>
+              <div class="xp-field">
+                <label id="place-label" for="place"
+                  >Where do you use them most?</label
+                >
+                <button
+                  type="button"
+                  id="place"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="place-choices"
+                  aria-labelledby="place-label place"
+                >
+                  Choose one…
+                </button>
+                <div
+                  id="place-choices"
+                  role="menu"
+                  aria-labelledby="place-label"
+                  hidden
+                >
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                    tabindex="-1"
+                  >
+                    Instant messages
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                    tabindex="-1"
+                  >
+                    Email
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                    tabindex="-1"
+                  >
+                    Forums
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked="false"
+                    tabindex="-1"
+                  >
+                    Other
+                  </button>
+                </div>
+              </div>
+              <button type="submit" disabled>Unlock download »</button>
             </form>
             <div class="survey-done" hidden>
               <p>Thank you! Your smiley is ready.</p>
@@ -501,15 +588,57 @@
         <img src="assets/icons/paint.png" alt="" />Untitled - Paint
       </div>
       <div class="paint-tools">
-        <label
-          >Size
-          <select id="size">
-            <option>2</option>
-            <option selected>6</option>
-            <option>14</option>
-            <option>28</option>
-          </select></label
-        >
+        <label for="size" id="size-label">Size</label>
+        <div class="xp-field" id="brush-size">
+          <button
+            id="size"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="sizes"
+            aria-labelledby="size-label size"
+            value="6"
+          >
+            6
+          </button>
+          <div id="sizes" role="menu" aria-labelledby="size-label" hidden>
+            <button
+              role="menuitemradio"
+              value="2"
+              tabindex="-1"
+              aria-checked="false"
+              style="--size: 2px"
+            >
+              2
+            </button>
+            <button
+              role="menuitemradio"
+              value="6"
+              tabindex="-1"
+              aria-checked="true"
+              style="--size: 6px"
+            >
+              6
+            </button>
+            <button
+              role="menuitemradio"
+              value="14"
+              tabindex="-1"
+              aria-checked="false"
+              style="--size: 14px"
+            >
+              14
+            </button>
+            <button
+              role="menuitemradio"
+              value="28"
+              tabindex="-1"
+              aria-checked="false"
+              style="--size: 28px"
+            >
+              28
+            </button>
+          </div>
+        </div>
         <button id="eraser" aria-pressed="false">Eraser</button>
         <button id="undo" disabled>Undo</button>
         <button id="clear">Clear</button>

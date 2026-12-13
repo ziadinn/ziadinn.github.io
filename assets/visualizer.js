@@ -3,55 +3,22 @@ function createVisualizer(player, canvas, mode, getAudioContext) {
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx || !window.AudioContext) return;
   const trigger = mode.querySelector("button");
-  const menu = mode.querySelector('[role="menu"]');
-  const options = [...menu.querySelectorAll("button")];
-  let preset;
-  function select(option) {
+  const initial = mode.querySelector('[role="menuitemradio"]');
+  let preset = initial.value;
+  trigger.textContent = initial.textContent.trim();
+  initial.setAttribute("aria-checked", true);
+  trigger.setAttribute(
+    "aria-label",
+    "Audio visualization, " + trigger.textContent,
+  );
+  const closeMenu = setupChoiceMenu(mode, (option) => {
     preset = option.value;
-    trigger.textContent = option.textContent.trim();
     trigger.setAttribute(
       "aria-label",
       "Audio visualization, " + trigger.textContent,
     );
-    for (const item of options)
-      item.setAttribute("aria-checked", item === option);
-  }
-  select(options[0]);
-
-  function toggleMenu(open) {
-    menu.hidden = !open;
-    trigger.setAttribute("aria-expanded", open);
-    if (open) options.find((item) => item.value === preset).focus();
-  }
-  trigger.onclick = () => toggleMenu(menu.hidden);
-  for (const option of options) {
-    option.onclick = () => {
-      select(option);
-      toggleMenu(false);
-      trigger.focus();
-      enable();
-    };
-  }
-  mode.onkeydown = (event) => {
-    const key = event.key;
-    if (key === "Escape" && !menu.hidden) {
-      event.preventDefault();
-      event.stopPropagation();
-      toggleMenu(false);
-      trigger.focus();
-    } else if (key === "ArrowDown" || key === "ArrowUp") {
-      event.preventDefault();
-      if (menu.hidden) return toggleMenu(true);
-      const next =
-        options.indexOf(event.target) + (key === "ArrowDown" ? 1 : -1);
-      options[(next + options.length) % options.length].focus();
-    }
-  };
-  function dismiss(event) {
-    if (!menu.hidden && !mode.contains(event.target)) toggleMenu(false);
-  }
-  document.addEventListener("pointerdown", dismiss);
-  document.addEventListener("focusin", dismiss);
+    enable();
+  });
 
   const tau = 2 * Math.PI;
   const samples = new Float32Array(1024);
@@ -180,7 +147,7 @@ function createVisualizer(player, canvas, mode, getAudioContext) {
     sync();
   }
   function disable() {
-    toggleMenu(false);
+    closeMenu();
     canvas.hidden = mode.hidden = true;
     sync();
     phase = power = bass = treble = 0;
