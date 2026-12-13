@@ -2517,7 +2517,7 @@ body.fancy-pointer * {
   bottom: 39px;
   right: 5px;
   width: min(253px, 96vw);
-  z-index: 99994;
+  z-index: 100002;
   background:
     radial-gradient(
       ellipse 100% 70% at 90% 115%,
@@ -2537,6 +2537,9 @@ body.fancy-pointer * {
     sans-serif;
   color: #122853;
   animation: sign-in 260ms ease-out;
+}
+body:has(#hint:not([hidden])) > #sign-in {
+  bottom: min(175px, 55vh);
 }
 @keyframes sign-in {
   from {

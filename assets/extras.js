@@ -80,29 +80,36 @@
     "--==[1337Sniper]==--",
   ];
   let previous, dismissal, alarm;
+  // Keep the deadline across tab switches, without queuing missed sign-ins.
+  let due = performance.now() + 45000;
+  function placePopup() {
+    const host = document.fullscreenElement || document.body;
+    if (popup.parentElement !== host) host.append(popup);
+  }
   function dismiss() {
     clearTimeout(dismissal);
     popup.hidden = true;
   }
+  function startDismissal() {
+    clearTimeout(dismissal);
+    if (!popup.hidden) dismissal = setTimeout(dismiss, 5000);
+  }
   function schedule() {
     clearTimeout(alarm);
-    if (!document.hidden)
-      alarm = setTimeout(announce, 120000 + Math.random() * 180000);
+    if (document.hidden) return;
+    alarm = setTimeout(announce, Math.max(0, due - performance.now()));
   }
   function announce() {
+    if (document.hidden) return;
+    due = performance.now() + 90000 + Math.random() * 90000;
     schedule();
-    if (
-      document.hidden ||
-      !$("#hint").hidden ||
-      document.fullscreenElement ||
-      $("#media").classList.contains("maximized")
-    )
-      return;
+    if (!popup.hidden) return;
     const available = contacts.filter((name) => name !== previous);
     previous = available[Math.floor(Math.random() * available.length)];
+    placePopup();
     renderEmoticons(popup.querySelector("b"), previous);
     popup.hidden = false;
-    dismissal = setTimeout(dismiss, 5000);
+    startDismissal();
     if (muted || audio?.state !== "running") return;
     for (const [frequency, offset] of [
       [784, 0],
@@ -129,10 +136,14 @@
     },
     { once: true },
   );
+  document.addEventListener("fullscreenchange", placePopup);
+  popup.addEventListener("mouseenter", () => clearTimeout(dismissal));
+  popup.addEventListener("mouseleave", startDismissal);
+  popup.querySelector("[data-open]").addEventListener("click", exitPlayerFullscreen);
   popup.addEventListener("click", dismiss);
   $("#reset").addEventListener("click", dismiss);
   document.addEventListener("visibilitychange", () => {
-    dismiss();
+    if (document.hidden) dismiss();
     schedule();
   });
   schedule();
