@@ -228,10 +228,9 @@
     [5, "static", "someones put the chain on from the inside", "inside"],
   ];
 
-  function conversation(story, progressKey, roster, ending) {
+  function conversation(story, roster, ending) {
     return {
       story,
-      progressKey,
       roster,
       ending,
       cursor: 0,
@@ -244,13 +243,11 @@
   const rooms = {
     gamerz: conversation(
       gamerz,
-      "msn.cs_afterhours.v1",
       "n00bSlay3r, xX_V0iD_Xx, LagZilla and you",
       "PC 4",
     ),
     night: conversation(
       nightShift,
-      "msn.night_shift.v1",
       "st4tic, luna.exe, dialtone and you",
       "st4tic",
     ),
@@ -293,45 +290,12 @@
       320,
     );
   }
-  // Only the script position and remaining delay persist across page loads.
-  function saveProgress() {
-    const { cursor, remaining, progressKey } = room;
-    if (!cursor) return;
-    try {
-      localStorage.setItem(
-        progressKey,
-        JSON.stringify({ cursor, remaining, revision: 2 }),
-      );
-    } catch {
-      // In-memory progress still works if storage is blocked.
-    }
-  }
-  function restoreProgress() {
-    const { story, progressKey } = room;
-    try {
-      const saved = JSON.parse(localStorage.getItem(progressKey));
-      // Skip the new six-message aside for readers already past it.
-      if (story === gamerz && saved?.revision == null && saved?.cursor > 5)
-        saved.cursor += 6;
-      if (
-        Number.isInteger(saved?.cursor) &&
-        saved.cursor >= 2 &&
-        saved.cursor <= story.length
-      ) {
-        room.cursor = saved.cursor;
-        if (
-          Number.isFinite(saved.remaining) &&
-          saved.remaining >= 0 &&
-          room.cursor < story.length &&
-          saved.remaining <= story[room.cursor][0] * 1000
-        )
-          room.remaining = saved.remaining;
-      }
-    } catch {}
+  function startConversation() {
     addLine(null, "You have joined the conversation.");
-    while (story[room.cursor]?.[0] === 0) room.cursor++;
-    for (const [, who, text] of story.slice(0, room.cursor)) addLine(who, text);
-    saveProgress();
+    while (room.story[room.cursor]?.[0] === 0) {
+      const [, who, text] = room.story[room.cursor++];
+      addLine(who, text);
+    }
   }
   function updateRoom() {
     const { story, cursor } = room;
@@ -371,7 +335,6 @@
       addLine(who, text);
       if (effect === "nudge") nudge();
       room.cursor++;
-      saveProgress();
       nextLine();
     }
     if (!who) {
@@ -391,12 +354,11 @@
     pending = undefined;
     typing.textContent = "";
     zoom(false);
-    saveProgress();
   }
   function syncChat() {
     if (chat.hidden || document.hidden) return pauseRoom();
     if (pending !== undefined) return;
-    if (!room.cursor) restoreProgress();
+    if (!room.cursor) startConversation();
     nextLine();
   }
   const tabs = all(".msn-rooms button");
@@ -414,16 +376,9 @@
     send.disabled = !input.value.trim();
     for (const tab of tabs)
       tab.setAttribute("aria-pressed", tab.dataset.room === key);
-    try {
-      localStorage.setItem("msn.room", key);
-    } catch {}
     syncChat();
   }
   for (const tab of tabs) tab.onclick = () => switchRoom(tab.dataset.room);
-  try {
-    const lastRoom = localStorage.getItem("msn.room");
-    if (lastRoom === "night") switchRoom(lastRoom);
-  } catch {}
   new MutationObserver(syncChat).observe(chat, {
     attributes: true,
     attributeFilter: ["hidden"],

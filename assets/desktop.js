@@ -345,9 +345,6 @@ let adTimer;
 let adsRunning = false;
 let closedAds = 0;
 let protectedMode = false;
-try {
-  protectedMode = localStorage.getItem("blockDesktopAds") === "on";
-} catch {}
 
 function layoutAds(newAd) {
   const bottom = taskbar.getBoundingClientRect().top;
@@ -376,7 +373,13 @@ function layoutAds(newAd) {
         ];
     const [x, y] = positions[compact ? i : slots.indexOf(win)];
     win.offsetX = x - box.left;
-    win.offsetY = y - box.top;
+    let top = y;
+    if (win === photoPoll && !hint.hidden) {
+      const tip = hint.getBoundingClientRect();
+      if (x + box.width > tip.left)
+        top = Math.max(3, Math.min(y, tip.top - box.height - 6));
+    }
+    win.offsetY = top - box.top;
     fitPanel(win);
   });
 }
@@ -387,7 +390,7 @@ function fillAds(delay) {
     if (!antivirus.hidden) return;
     const slot = slots.indexOf(null);
     if (slot < 0 || !adsRunning || protectedMode) return;
-    if (!pollShown && hint.hidden && closedAds >= 3 && Math.random() < 1 / 12) {
+    if (!pollShown && closedAds >= 3 && Math.random() < 1 / 12) {
       slots[slot] = photoPoll;
       pollShown = true;
     } else {
@@ -605,18 +608,7 @@ function updateProtection() {
 $("#protect").onclick = () => {
   protectedMode = !protectedMode;
   updateProtection();
-  try {
-    localStorage.setItem("blockDesktopAds", protectedMode ? "on" : "off");
-  } catch {
-    $("#protection-info").textContent += " This setting lasts until refresh.";
-  }
 };
-window.addEventListener("storage", (event) => {
-  if (event.key === "blockDesktopAds") {
-    protectedMode = event.newValue === "on";
-    updateProtection();
-  }
-});
 updateProtection();
 show("home");
 
